@@ -2,32 +2,63 @@ import matplotlib
 matplotlib.use("pgf") # Must be called before importing pyplot
 from numpy import *
 from matplotlib.pyplot import *
+#from matplotlib import *
 
-# Configure to output raw LaTeX
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import numpy as np
+import matplotlib
+matplotlib.use("pdf") 
 rcParams.update({
+
+    # Font appearance
     "font.family": "serif",
-    "text.usetex": True,
-    "pgf.rcfonts": False,   # Crucial: Let the main LaTeX document handle the fonts!
-    "font.size": 10,        
-    "axes.labelsize": 10,
-    "legend.fontsize": 9,
+    "mathtext.fontset": "cm",
+
+    # Font sizes
+    "font.size": 8,
+    "axes.labelsize": 8,
+    "axes.titlesize": 8,
+    "legend.fontsize": 7,
+    "xtick.labelsize": 7,
+    "ytick.labelsize": 7,
+
+    # Tick appearance
+    "xtick.direction": "in",
+    "ytick.direction": "in",
+    "xtick.top": True,
+    "ytick.right": True,
+
+    # IMPORTANT: minimum readable line widths
+    "axes.linewidth": 0.6,
+    "lines.linewidth": 1.0,
+
+    # Vector font embedding
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
+
+    # Clean legends
+    "legend.frameon": False,
 })
 
-# Generate test data
-x = linspace(0, 10, 100)
-y = sin(x) * exp(-0.2 * x)
+# Final physical size in journal
+fig_width = 3.35   # inches ≈ 85 mm
+fig_height = 3.0
 
-# Sized for half-page column
-fig, ax = subplots(figsize=(3.5, 3.0))
+fig2, ax2 = plt.subplots(figsize=(fig_width, fig_height))
 
-ax.plot(x, y, color='black', label=r'$y = \sin(x) e^{-0.2x}$')
+x = np.linspace(0,10,400)
 
-ax.set_xlabel(r'Time $t$ (s)')
-ax.set_ylabel(r'Amplitude $\mathcal{A}$')
-ax.legend()
-ax.grid(True, linestyle='--', alpha=0.5)
+ax2.plot(x, np.sin(x), label=r'$\sin x$')
 
-# Save as .pgf instead of .pdf
-#savefig('paper_ready_plot.pgf', bbox_inches='tight')
+ax2.set_xlabel(r'$x$')
+ax2.set_ylabel(r'$y$')
 
-print("Success: paper_ready_plot.pgf has been generated!")
+ax2.legend()
+
+fig2.tight_layout()
+
+# Preferred for line plots
+fig2.savefig("figure.pdf")
+
+plt.show()

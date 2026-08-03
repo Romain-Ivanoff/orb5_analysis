@@ -62,6 +62,11 @@ def ITG_peak_finder_old(path, tmin=10000,tmax=30000):
 def ITG_peak_finder(path, tmin=None, tmax=None, smin=None,smax=None):
     #Function to find the peak of the ITG by takinfg the average in poloidal plane 
     phi_sc, phi_t,phi_s,phi_theta = phi_extraction(path)
+    
+    if smin != None and smax != None:
+        if smin<1 and smax<1:
+            smin=np.argmin(np.abs(phi_s-smin))
+            smax=np.argmin(np.abs(phi_s-smax))
     i_tmin,i_tmax,=0,0
     if tmin!=None:
         i_tmin=np.argmin(np.abs(phi_t-tmin))
@@ -74,7 +79,7 @@ def ITG_peak_finder(path, tmin=None, tmax=None, smin=None,smax=None):
         aver_phi_in_t[i_s]=sum(abs(phi_sc[i_tmin:i_tmax,:,i_s]))
     aver_phi_in_t=aver_phi_in_t[smin:smax]
     i_s_max=argmin(abs(aver_phi_in_t-max(aver_phi_in_t[smin:smax])))
-    #print(i_s_max)
+    print('max itg s=',phi_s[i_s_max])
     return i_s_max
 
 def ITG_peak_s(path,tmin,tmax):

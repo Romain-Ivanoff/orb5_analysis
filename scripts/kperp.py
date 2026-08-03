@@ -20,39 +20,76 @@ base_path_high='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/PEPR_SU
 adhoc_path='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/noEP/toroidal_scan/lx360/n50/orb5_res.h5'
 
 
-#ITG_peak_s(adhoc_path)
+
+def get_ion_name_auto(path):
+    """
+    Automatically detects the species in the parameters group 
+    and returns its atomic mass.
+    """
+    # List of possible species names your simulations might use
+    known_species = ['H','hydrogen', 'deuterium', 'D', 'H', 'tritium', 'T']
+    # Access the parameters group
+    struct=File(path,'r')
+    parameters_group = struct["/parameters"]
+    # Check the keys inside the parameters group to find a match
+    for key in parameters_group.keys():
+        if key in known_species:
+            path = f"/parameters/{key}/atomic_mass_number"
+            #print(f"Detected species: {key}")
+            return str(key)
+    struct.close()        
+    # If the loop finishes without returning, no known species was found
+    raise KeyError("Could not find any known species in the '/parameters/' group.")
 
 def n_kperp_convertion(path, pathogropsi,tmin,tmax):
-
+    ion_name=get_ion_name_auto(path)
     struct=File(pathogropsi,'r')
     R=array(struct["/data/var2d/R"])
     struct.close()
     r_norm=(R[0]-R[0,0])/(R[0,-1]-R[0,0])
     R_len=len(r_norm)
     s=np.linspace(0,1,R_len)
-
+    
     struct=File(path,'r')
     q=array(struct["/equil/profiles/generic/q"])
-    Ti=array(struct["/equil/profiles/hydrogen/t_pic"])
+    #Ti=array(struct["/equil/profiles/"+ion_name+"/t_pic"])
+    Te=array(struct["/equil/profiles/electrons/t_pic"])
+    atomic_mass=array(struct["/parameters/"+ion_name+"/atomic_mass_number"])
+    index_mass=array(struct["/parameters/"+ion_name+"/mass"])
     n=array(struct["/parameters/fields/nfilt1"])
+    Te_speak=array(struct["parameters/electrons/T_speak"])
     Bc=array(struct["/equil/sc/B_c"])
     B_norm=array(struct["/equil/scalars/generic/b_norm"])
-    B=Bc[0]/B_norm
+    d_norm=array(struct["/equil/scalars/generic/d_norm"])
+    s_el=array(struct["equil/profiles/electrons/s_prof"])
+    s_q=array(struct["equil/profiles/generic/sgrid_eq"])
+    r_s=array(struct["equil/sc/r_c"])
+    s_r=array(struct["equil/sc/coord1"])
+    B=Bc[0,0]/B_norm
+    R0=array(struct['/equil/scalars/generic/r0_mid'])
     struct.close()
-    Ti=Ti*27.9*1000
     
-    mi=1.67*10**(-27)
+    
+    mi=1.67*10**(-27)*index_mass*atomic_mass
     e=1.6*10**(-19)
-    q=np.delete(q,-1)
-    Ti=np.delete(Ti,-1)
-    a=1.6
-    kperprhoi=n*q*sqrt(mi/e*Ti)/B/r_norm/a #minor radius in meters
-    idx = np.argmin(np.abs(ITG_peak_s(path,tmin,tmax)-s))
 
-
-    return kperprhoi[idx]
-
-
+    idx_q = np.argmin(np.abs(ITG_peak_s(path,tmin,tmax)-s_q))
+    idx_s = np.argmin(np.abs(ITG_peak_s(path,tmin,tmax)-s_r))
+    q=q[idx_q]
+    r_itg=r_s[0,idx_s]/d_norm-R0/d_norm
+    kperprhoi=(n*q*sqrt(mi/e*Te_speak)/B/r_itg)[0] #minor radius in meters
+    
+    '''#plot(s_r,r_s[0]/d_norm-6)
+    print('n=',n)
+    print('s=',ITG_peak_s(path,tmin,tmax))
+    print('q=',q)
+    print('mi=',mi)
+    print('Te_speak=',Te_speak)
+    print('B=',B)
+    print('r_itg=',r_itg)
+    print('k_perp', q*n/r_itg)
+    print('________')'''
+    return kperprhoi
 
 def n_kperp_convertion_adhoc(path,tmin,tmax):
     struct=File(path,'r')
@@ -87,22 +124,6 @@ def n_kperp_convertion_adhoc(path,tmin,tmax):
     #print(r_itg)
     return kperprhoi
 
-'''
-struct=File(adhoc_path,'r')
-q=array(struct["/equil/profiles/generic/q"])
-Ti=array(struct["/equil/profiles/deuterium/t_pic"])
-
-Bc=array(struct["/equil/sc/B_c"])
-rsc=array(struct["/equil/sc/r_c"])
-s_extr=array(struct["/equil/sc/coord1"])
-struct.close()
-
-print(shape(q))
-print(shape(Ti))
-print(shape(rsc))
-print(shape(s_extr))
-'''
-
 def n_kperp_convertion_folder(base_path, pathogropsi,tmin,tmax):
     arr=process_toroidal_n_folders(base_path)
     k_perp_arr=np.zeros(len(arr))
@@ -124,3 +145,20 @@ def n_kperp_convertion_folder_adhoc(base_path,tmin,tmax):
         k_perp_arr[it]=n_kperp_convertion_adhoc(arr[ns]+'/orb5_res.h5',tmin,tmax)
         it+=1
     return k_perp_arr
+
+"""def n_kperp_convertion_folder(case, base_path, pathogropsi,tmin,tmax):
+    arr=process_toroidal_n_folders(base_path)
+    k_perp_arr=np.zeros(len(arr))
+    n_arr=np.zeros(len(arr))
+    it=0
+    for ns in arr:
+        n_arr[it]=ns
+        if case=='adhoc':
+            k_perp_arr[it]=n_kperp_convertion_adhoc(arr[ns]+'/orb5_res.h5',tmin,tmax)
+        elif case=='supra_3201':
+            k_perp_arr[it]=n_kperp_convertion(arr[ns]+'/orb5_res.h5', pathogropsi,tmin,tmax)
+        elif case=='supra_2761':
+            k_perp_arr[it]=n_kperp_convertion(arr[ns]+'/orb5_res.h5', pathogropsi,tmin,tmax)
+            
+        it+=1
+    return k_perp_arr"""

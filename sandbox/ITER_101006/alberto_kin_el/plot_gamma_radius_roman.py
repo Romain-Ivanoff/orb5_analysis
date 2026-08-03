@@ -10,7 +10,34 @@ import os
 import re
 import sys
 import os
-os.chdir('/media/test-Samsung-SSD/roma/Work/orb5_analysis/sandbox/ITER/alberto_kin_el/')
+os.chdir('/media/test-Samsung-SSD/roma/Work/orb5_analysis/sandbox/ITER_101006/alberto_kin_el/')
+rcParams.update({
+
+    "font.family": "serif",
+    "mathtext.fontset": "cm",
+    "font.size": 9,
+
+    "axes.labelsize": 11,
+    "axes.titlesize": 10,
+
+    "legend.fontsize": 9,
+
+    "xtick.labelsize": 9,
+    "ytick.labelsize": 9,
+
+    "xtick.direction": "in",
+    "ytick.direction": "in",
+    "xtick.top": True,
+    "ytick.right": True,
+
+    "axes.linewidth": 0.7,
+    "lines.linewidth": 1.0,
+})
+# Final physical size in journal
+fig_width = 3.35   # inches ≈ 85 mm
+fig_height = 2.8
+
+fig, ax = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
 # Load the radial coordinate and both datasets
 radius = np.load('sgrid_ad.npy')         # Shape: (385,)
@@ -30,26 +57,32 @@ print(gamma10[100]*10**5)
 print((gamma10[100]-gamma7[100])/gamma10[100])
 
 # Create the plot
-fig,ax=subplots(figsize=(12,6))
-
+#fig,ax=subplots(figsize=(12,6))
+formatter = ScalarFormatter(useMathText=True)
+    
+formatter.set_powerlimits((-3, 3))
+ax.yaxis.set_major_formatter(formatter)
 # Plot both datasets
-ax.plot(radius, gamma8*10**5, 'r-', linewidth=2, label=r'$\gamma$ (adiab. el., dt=10)')
-ax.plot(radius, gamma6*10**5, 'k-.', linewidth=2, label=r'$\gamma$ (kin. el., $m_i/m_e=200$, dt=20)')
-ax.plot(radius, gamma10*10**5, 'r-.', linewidth=2, label=r'$\gamma$ (kin. el., $m_i/m_e=400$, dt=10)')
-ax.plot(radius, gamma13*10**5, 'b--', linewidth=2, label=r'$\gamma$ (kin. el., $m_i/m_e=m_p/2=918$, dt=5)')
-ax.plot(radius, gamma7*10**5, 'm-', linewidth=2, label=r'$\gamma$ (kin. el., $m_i/m_e=m_p=1836$, dt=2.5)')
+ax.plot(radius, gamma8, 'r-', linewidth=1, label=r'$adiab., dt=10$')
+ax.plot(radius, gamma6, 'k-.', linewidth=1, label=r'$kin., m_i/m_e=200, dt=20$')
+ax.plot(radius, gamma10, 'r-.', linewidth=1, label=r'$kin., m_i/m_e=400, dt=10$')
+#ax.plot(radius, gamma13*10**5, 'b--', linewidth=1, label=r'$kin., m_i/m_e=m_p/2=918, dt=5$')
+ax.plot(radius, gamma7, 'm-', linewidth=1, label=r'$kin., m_i/m_e=1836, dt=2.5$')
 
 # Labels and formatting
-ax.set_xlabel('s', fontsize=16)
-ax.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}\cdot10^{-5}$", fontsize=16)
+ax.set_xlabel('s')
+ax.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
 #ax.title('Growth rate, $\gamma$, at different radius', fontsize=14)
-ax.grid(True, alpha=0.3)
-ax.legend(fontsize=14)
-
+#ax.grid(True, alpha=0.3)
+ax.legend()
+ax.set_xlim(0.4,0.51)
+ax.set_ylim(0.000001,0.00006)
 # Adjust layout
-rc('xtick', labelsize=14)
-rc('ytick', labelsize=14)
-fig.tight_layout()
+rc('xtick')
+rc('ytick')
+
+#fig.tight_layout()
+#fig.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/gamma_comparison_ab_hy_itg.pdf')
 
 # Save the figure (high resolution PNG)
 #savefig('gamma_comparison_ab_hy.pdf')

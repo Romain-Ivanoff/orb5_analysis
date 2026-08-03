@@ -45,6 +45,7 @@ tight_layout()
 
 '''
 path_n110='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/ES_kin/res_test/n110_dt5_ntot7/orb5_res.h5'
+path_2761_supra='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_ES/toroidal_scan/n80/orb5_res.h5'
 
 struct=File(path_n110,'r')
 s_q=array(struct["equil/profiles/generic/sgrid_eq"])
@@ -116,7 +117,7 @@ else:
             if data.size == 0:
                 continue
 
-            s = data[:, 0]
+            s = data[:, 0]**0.5
             temp = data[:, 1]
             density = data[:, 2]
             
@@ -141,9 +142,9 @@ else:
 
     fig_t.tight_layout()
     fig_d.tight_layout()
-    #fig_t.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/eq_profiles/CHEASE_temp_profile.pdf')
+    #fig_t.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/eq_profiles/CHEASE_temp_profile.png',dpi=300)
 
     
-    #fig_d.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/eq_profiles/CHEASE_density_profile.pdf')
+    #fig_d.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/eq_profiles/CHEASE_density_profile.png',dpi=300)
     
     show()

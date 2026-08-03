@@ -190,7 +190,7 @@ def gamma_temp_scan(base_path,i_s=0, tmin=None, tmax=None, nsel_itg_loc='max_all
             
     return TH, gamma_scan, err_scan
 
-def gamma_toroidal_scan(base_path,i_s=0, tmin=None, tmax=None, nsel_itg_loc='max_all_space',  n_boxes=4, min_pts_per_box=8):
+def gamma_toroidal_scan(base_path,i_s=0, tmin=None, tmax=None, nsel_itg_loc='max_all_space',  n_boxes=4, min_pts_per_box=8, nsel_sound_units=False):
     arr=process_toroidal_n_folders(base_path)
     gamma_scan=np.zeros(len(arr))
     err_scan=np.zeros(len(arr))
@@ -201,6 +201,9 @@ def gamma_toroidal_scan(base_path,i_s=0, tmin=None, tmax=None, nsel_itg_loc='max
         n_arr[it]=ns
         it+=1
     
+    if nsel_sound_units==True:
+        factor=gamma_renormalization(arr[ns]+'/orb5_res.h5')
+        gamma_scan, err_scan=gamma_scan*factor, err_scan*factor
         
     return n_arr, gamma_scan, err_scan
 
@@ -216,8 +219,55 @@ def gamma_profile(path, tmin=None, tmax=None,n_boxes=4, min_pts_per_box=8,n_samp
     gamma_arr = np.zeros(len(idx))
 
     for j, i_s in enumerate(idx):
-        slopes, stderrs= gamma_box_slopes(path, i_s, tmin, tmax,n_boxes, min_pts_per_box,False, False)
+        slopes, stderrs= gamma_box_slopes(path=path, i_s=i_s, tmin=tmin, tmax=tmax,nsel_itg_loc='loc',n_boxes=n_boxes, min_pts_per_box=min_pts_per_box)
         gamma_arr[j] = slopes.mean()
 
     return phi_s_sparse, gamma_arr
 
+def get_ion_name_auto(path):
+    """
+    Automatically detects the species in the parameters group 
+    and returns its atomic mass.
+    """
+    # List of possible species names your simulations might use
+    known_species = ['H','hydrogen', 'deuterium', 'D', 'H', 'tritium', 'T']
+    # Access the parameters group
+    struct=File(path,'r')
+    parameters_group = struct["/parameters"]
+    # Check the keys inside the parameters group to find a match
+    for key in parameters_group.keys():
+        if key in known_species:
+            path = f"/parameters/{key}/atomic_mass_number"
+            #print(f"Detected species: {key}")
+            return str(key)
+    struct.close()        
+    # If the loop finishes without returning, no known species was found
+    raise KeyError("Could not find any known species in the '/parameters/' group.")
+
+
+def gamma_renormalization(path):
+    ion_name=get_ion_name_auto(path)
+
+    struct=File(path,'r') 
+    atomic_mass=array(struct["/parameters/"+ion_name+"/atomic_mass_number"])
+    index_mass=array(struct["/parameters/"+ion_name+"/mass"])
+    Bc=array(struct["/equil/sc/B_c"])
+    B_norm=array(struct["/equil/scalars/generic/b_norm"])
+    d_norm=array(struct["/equil/scalars/generic/d_norm"])
+    Te_speak=array(struct["parameters/electrons/T_speak"])
+    r0_mid=array(struct["equil/scalars/generic/r0_mid"])
+    struct.close()
+    
+    #____________________constants:____________________
+    e=1.6*10**(-19)
+    mi=1.67*10**(-27)*index_mass*atomic_mass
+    mu0=4*pi*10**(-7)
+
+    #_____________suprafusion case parameters:_________
+    Te_speak=Te_speak*1.6*10**(-19)
+    B0=Bc[0,0]/B_norm
+    R0=r0_mid/d_norm
+    
+    factor=e*B0*R0/sqrt(Te_speak*mi)
+
+    return factor

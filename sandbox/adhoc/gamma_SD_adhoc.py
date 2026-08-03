@@ -16,6 +16,33 @@ from temp_convertion import temperature_fin
 from gamma import *
 
 
+rcParams.update({
+
+    "font.family": "serif",
+    "mathtext.fontset": "cm",
+    "font.size": 9,
+
+    "axes.labelsize": 11,
+    "axes.titlesize": 10,
+
+    "legend.fontsize": 9,
+
+    "xtick.labelsize": 9,
+    "ytick.labelsize": 9,
+
+    "xtick.direction": "in",
+    "ytick.direction": "in",
+    "xtick.top": True,
+    "ytick.right": True,
+
+    "axes.linewidth": 0.7,
+    "lines.linewidth": 1.0,
+})
+# Final physical size in journal
+fig_width = 3.35   # inches ≈ 85 mm
+fig_height = 2.8
+
+fig, ax = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
 
 base_path_TH='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/temperature_scan/pitagora/'
@@ -42,26 +69,37 @@ for i in range(len(TH_SD_aniso)):
 for i in range(len(TH_SD_iso)):
     TH_SD_fin_iso[i]=temperature_fin(1,TH_SD_iso[i]*5) ###TO CORRECT
 '''
-fig,ax=subplots(figsize=(7,6))
+#fig,ax=subplots(figsize=(7,6))
 formatter = ScalarFormatter(useMathText=True)
 #print(TH_SD_iso)
 formatter.set_powerlimits((-3, 3))
 ax.yaxis.set_major_formatter(formatter)
 #ax.errorbar(TH00, gamma_0, err_0, marker='s',mfc ='w',capsize=5, label=r'$n_f=0$')
 
-ax.errorbar(TH[0:-1], gamma_scan[0:-1], err_scan[0:-1], marker='s',mfc ='w',capsize=5, label=r'Maxwellian')
-ax.errorbar(TH_SD_iso, gamma_scan_SD_iso, err_scan_SD_iso, marker='o',capsize=5, label=r'Isotropic SD')
-ax.errorbar(TH_SD_aniso, gamma_scan_SD_aniso, err_scan_SD_aniso, marker='o',capsize=5, label=r'$\xi=-0.66,\,\sigma=0.22$')
+ax.errorbar(TH[0:-1], gamma_scan[0:-1], err_scan[0:-1], marker='s',mfc ='w',capsize=3,markersize=3, label=r'$Maxwellian$')
+ax.errorbar(TH_SD_iso, gamma_scan_SD_iso, err_scan_SD_iso, marker='o',capsize=3,markersize=3, label=r'$Isotropic \, \,SD$')
+ax.errorbar(TH_SD_aniso, gamma_scan_SD_aniso, err_scan_SD_aniso, marker='o',capsize=3,markersize=3, label=r'$\xi=-0.66,\,\sigma=0.22$')
 
-ax.grid()
-ax.legend(fontsize=16)
+#ax.grid()
+ax.legend()
 
-ax.set_xlabel(r'$T_{f}\,/T_i$', fontsize=18)
-ax.set_ylabel(r"$\gamma/\Omega_{ci}$", fontsize=18)
-rc('xtick', labelsize=16)
-rc('ytick', labelsize=16)
-fig.tight_layout()
+ax.set_xlabel(r'$T_{f}\,/T_i$')
+ax.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
+rc('xtick')
+rc('ytick')
+ax.set_ylim(0.000375,0.000458)
+ax.text(
+        0.03,
+        0.96,
+        'a)',
+        transform=ax.transAxes,
+        fontsize=8,
+        va='top',
+        ha='left',
+        color='black'
+    )
 #savefig('/media/test-Samsung-SSD/roma/Work/orb5_analysis/Pictures/linear_ITG/adhoc/slowingdown/growthrate/temperature_scan/gamma_SD_temp_scan.pdf')
+#fig.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/gamma_SD_temp_scan.pdf')
 
 
 

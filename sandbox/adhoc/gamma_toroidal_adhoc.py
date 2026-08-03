@@ -58,7 +58,62 @@ base_alexey_lx360_B='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ad
 base_alexey_lx360noFLR='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/noEP/toroidal_scan/lx360noFLR/'
 base_alexey_lx540='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/noEP/toroidal_scan/lx540/'
 base_TH10_old='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/toroidal_scan/TH10_underresolved/'
+base_TH00_old='/media/test-Samsung-SSD/roma/Old/ITG_from_Alexey/Simulations/Alexey-case/lin-spectrum-scan/TH00/'
+rcParams.update({
 
+    "font.family": "serif",
+    "mathtext.fontset": "cm",
+    "font.size": 9,
+
+    "axes.labelsize": 11,
+    "axes.titlesize": 10,
+
+    "legend.fontsize": 9,
+
+    "xtick.labelsize": 9,
+    "ytick.labelsize": 9,
+
+    "xtick.direction": "in",
+    "ytick.direction": "in",
+    "xtick.top": True,
+    "ytick.right": True,
+
+    "axes.linewidth": 0.7,
+    "lines.linewidth": 1.0,
+})
+# Final physical size in journal
+fig_width = 3.35   # inches ≈ 85 mm
+fig_height = 2.8
+
+fig1, ax1 = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
+
+n_lx360, gamma_lx360, err_lx360=gamma_toroidal_scan(base_TH00_old,i_s=0, tmin=12000, tmax=60000, nsel_itg_loc='max_all_space', n_boxes=4,min_pts_per_box=8)
+n_lx360_TH10, gamma_lx360_TH10, err_lx360_TH10=gamma_toroidal_scan(base_TH10_old,i_s=0, tmin=12000, tmax=60000, nsel_itg_loc='max_all_space', n_boxes=4,min_pts_per_box=8)
+formatter = ScalarFormatter(useMathText=True)
+formatter.set_powerlimits((-3, 3))
+ax1.yaxis.set_major_formatter(formatter)
+
+ax1.errorbar(n_lx360, gamma_lx360, err_lx360, label=r'$\tilde{n}_f=0$',marker='o',capsize=3,markersize=3)
+
+ax1.errorbar(n_lx360_TH10, gamma_lx360_TH10, err_lx360_TH10, label=r'$\tilde{n}_f=10\%,\,\tilde{T}_f=10$',marker='o',capsize=3,markersize=3)
+ax1.set_xlabel(r'$n$')
+ax1.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
+rc('xtick')
+rc('ytick')
+legend()
+ax1.text(
+        0.03,
+        0.96,
+        'a)',
+        transform=ax1.transAxes,
+        fontsize=8,
+        va='top',
+        ha='left',
+        color='black'
+    )
+#fig1.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/gamma_toroidal_adhoc.pdf')
+
+'''
 def get_spec_adhoc(base_path):
     n, gamma, err=gamma_toroidal_scan(base_path,i_s=0, tmin=12000, tmax=60000, nsel_itg_loc='max_all_space', n_boxes=4,min_pts_per_box=8)
     kperp=n_kperp_convertion_folder_adhoc(base_path,tmin=12000, tmax=60000)
@@ -111,3 +166,4 @@ rc('xtick', labelsize=16)
 rc('ytick', labelsize=16)
 fig.tight_layout()
 #savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/adhoc/noEP/gamma_toroidal_comp_noFLR.pdf')
+'''

@@ -71,5 +71,5 @@ def plot_2D(path,it=-1):
     return
 path='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/ES/adiabatic_electrons/spectrum_scan/leonardo/TH00/n16/orb5_res.h5'
 
-plot_2D(path,it=-1)
+#plot_2D(path,it=-1)
 #savefig('/media/test-Samsung-SSD/roma/Work/orb5_analysis/Pictures/linear_ITG/adhoc/maxwellian/potential/ITG_snapshot_norm.pdf')

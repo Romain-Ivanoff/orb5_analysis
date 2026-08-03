@@ -7,6 +7,13 @@ from matplotlib.colors import LogNorm
 from scipy.signal import find_peaks
 from matplotlib.ticker import ScalarFormatter
 
+import os
+import re
+import sys
+sys.path.append('/media/test-Samsung-SSD/roma/Work/orb5_analysis/scripts/')
+from ITG_peakfinder import ITG_peak_finder
+
+
 def find_nearest(array, value):
     array = np.asarray(array)
     idx = (np.abs(array - value)).argmin()
@@ -65,7 +72,7 @@ def ampltude_phi(path):#Extract the growth evolution of the scalar potential
 
     return phi_t, max_pol_av_s, max_pol_130
 
-def ampltude_phi_legend(path, legend,i_s):#Extract the growth evolution of the scalar potential
+def ampltude_phi_legend(path, legend,i_s, color='null'):#Extract the growth evolution of the scalar potential
     phi_sc, phi_t,phi_s,phi_theta=phi_extraction(path)
     #s=120
     #s=100 #ITER
@@ -90,8 +97,11 @@ def ampltude_phi_legend(path, legend,i_s):#Extract the growth evolution of the s
     
     max_pol_av_s=max_pol_av_s/len(phi_s)
    
+    if color=='null':
+        semilogy(phi_t/10000,max_pol_130, label=legend)
+    else: 
+        semilogy(phi_t/10000,max_pol_130, label=legend, color=color)
     
-    semilogy(phi_t/10000,max_pol_130, label=legend)
     xlabel(r'$t\cdot10^4\,\Omega_{ci}$', fontsize=18)
     ylabel(r'$log\phi$', fontsize=18)
     
@@ -103,13 +113,15 @@ def ampltude_phi_legend(path, legend,i_s):#Extract the growth evolution of the s
     
     return phi_t, max_pol_av_s, max_pol_130
 
-def amplitude_phi_max(path,legend):
+def amplitude_phi_max(path,legend, color='null'):
     phi_sc, phi_t,phi_s,phi_theta=phi_extraction(path)
     phi_max=np.zeros(len(phi_t))
     for i_t in range(len(phi_t)):
         phi_max[i_t]=np.max(phi_sc[i_t])
-
-    semilogy(phi_t,phi_max,label=legend)
+    if color=='null':
+        semilogy(phi_t,phi_max,label=legend)
+    else: 
+        semilogy(phi_t,phi_max,label=legend, color=color)
     xlabel(r'$t\cdot\Omega_{ci}$', fontsize=18)
     ylabel(r'$log\phi$', fontsize=18)
     rc('xtick', labelsize=16)
@@ -120,16 +132,20 @@ def amplitude_phi_max(path,legend):
 
     return phi_t,phi_max
 
-def phi_space_plot(path, i_t=-1):
+def phi_space_plot(path, i_t=-1, smin=None, smax=None):
     phi_sc, phi_t,phi_s,phi_theta=phi_extraction(path)
+    istart=0
+    ifin=-1
+    if smin!=None and smax!=None:
+        istart=np.argmin(np.abs(phi_s-smin))
+        ifin=np.argmin(np.abs(phi_s-smax))
+
+    
     fig,ax=subplots(figsize=(10,5))
-    heatmap = ax.pcolormesh(phi_s,phi_theta, phi_sc[i_t], shading='auto', cmap='RdBu_r')
+    heatmap = ax.pcolormesh(phi_s[istart:ifin],phi_theta, phi_sc[i_t,:,istart:ifin], shading='auto', cmap='RdBu_r', rasterized=True)
     rc('xtick', labelsize=16)
     rc('ytick', labelsize=16)
     ax.set_xlabel(r"s", fontsize=18)
     ax.set_ylabel(r"$\theta$", fontsize=18)
-    i_s_max=ITG_peak_finder(path,i_t)
-    s_max=phi_s[i_s_max]
-    print('Mode i_s=',i_s_max,'s=',s_max)
     return 1
 

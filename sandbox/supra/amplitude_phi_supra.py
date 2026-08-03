@@ -17,74 +17,147 @@ from gamma import gamma_box_slopes
 from ITG_peakfinder import ITG_peak_finder
 figure(figsize=(7, 6))
 
-path_n110='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/toroidal_scan/high_n/n110_dt10_ntot7/orb5_res.h5'
-path_n110_s_test='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/toroidal_scan/tests/n110_dt10_ntot7_s_test/orb5_res.h5'
 
-path_200='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/toroidal_scan/high_n/n200_dt10_ntot7/orb5_res.h5'
-path_220='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/toroidal_scan/high_n/n220_dt10_ntot7/orb5_res.h5'
-path_240='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/toroidal_scan/high_n/n240_dt10_ntot7/orb5_res.h5'
-path_260='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/toroidal_scan/high_n/n260_dt10_ntot7/orb5_res.h5'
+n60_dt5_ntot6_s03_09='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/convergence_test/n60_smin03_smax09_ntot6e6_ns512_dt5_full/orb5_res.h5'
+n60_dt5_ntot7_s03_09='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/convergence_test/n60_smin03_smax09_ntot6e7_ns512_dt5_full/orb5_res.h5'
+n60_dt20_ntot7_s03_09='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/convergence_test/n60_smin03_smax09_ntot6e7_ns512_dt20/orb5_res.h5'
 
-path_kin_n110_dt5_n7='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/ES_kin/res_test/n110_dt5_ntot7/orb5_res.h5'
-path_kin_n110_dt10_n7='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/ES_kin/res_test/n110_dt10_ntot7/orb5_res.h5'
-path_kin_n110_dt5_n8='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/ES_kin/res_test/n110_dt5_ntot8_high/orb5_res.h5'
-path_kin_n110_dt10_n7_high='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/ES_kin/res_test/n110_dt10_ntot7_high/orb5_res.h5'
+#n40_ES='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/toroidal_scan/n40/orb5_res.h5'
+#n80_ES='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/toroidal_scan/n80/orb5_res.h5'
+n100_ES='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/toroidal_scan/n100/orb5_res.h5'
+n120_ES='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/toroidal_scan/n120/orb5_res.h5'
+n140_ES='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/toroidal_scan/n140/orb5_res.h5'
+n170_ES='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/toroidal_scan/n10/orb5_res.h5'
+n200_ES='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/toroidal_scan/n200/orb5_res.h5'
 
-n60_dt5_ntot6_s03_09='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_ES/convergence_test/n60_smin03_smax09_ntot6e6_ns512_dt5_full/orb5_res.h5'
-n60_dt5_ntot7_s03_09='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_ES/convergence_test/n60_smin03_smax09_ntot6e7_ns512_dt5_full/orb5_res.h5'
-n100_dt10_ntot7_s04_08='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_ES/convergence_test/n100_smin04_smax08_ntot6e7_ns512_dt10/orb5_res.h5'
-n100_dt10_ntot7_s03_09='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_ES/convergence_test/n100_smin03_smax09_ntot6e7_ns512_dt10/orb5_res.h5'
-n100_dt5_ntot7_s03_09='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_ES/convergence_test/n100_smin03_smax09_ntot6e7_ns1024_dt5/orb5_res.h5'
+n10_EM='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n10_m400/orb5_res.h5'
+n30_EM='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n30_m400/orb5_res.h5'
+n40_EM='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n40/orb5_res.h5'
+n80_EM='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n80/orb5_res.h5'
+n100_EM='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n100/orb5_res.h5'
+n20_EM='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n20/orb5_res.h5'
 
-m200_n60_dt5_ntot6='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/convergence_test/m200/n60_smin03_smax09_ntot6e6_ns512_dt5/orb5_res.h5'
-m200_n60_dt5_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/convergence_test/m200/n60_smin03_smax09_ntot6e7_ns512_dt5/orb5_res.h5'
-m200_n60_dt2_5_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/convergence_test/m200/n60_smin03_smax09_ntot6e7_ns512_dt2_5/orb5_res.h5'
-m200_n60_dt1_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/convergence_test/m200/n60_smin03_smax09_ntot6e7_ns512_dt1/orb5_res.h5'
-
-m400_n60_dt5_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/convergence_test/m400/n60_smin03_smax09_ntot6e7_ns512_dt5/orb5_res.h5'
-m400_n60_dt2_5_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/convergence_test/m400/n60_smin03_smax09_ntot6e7_ns512_dt2_5/orb5_res.h5'
-m400_n60_dt1_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/convergence_test/m400/n60_smin03_smax09_ntot6e7_ns512_dt1/orb5_res.h5'
+EM_m400_n30='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n30_m400/orb5_res.h5'
+n100_dt10_ntot7_s04_08='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/convergence_test/n100_smin04_smax08_ntot6e7_ns512_dt10/orb5_res.h5'
+n100_dt10_ntot7_s03_09='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/convergence_test/n100_smin03_smax09_ntot6e7_ns512_dt10/orb5_res.h5'
+n100_dt5_ntot7_s03_09_ns1024='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/convergence_test/n100_smin03_smax09_ntot6e7_ns1024_dt5/orb5_res.h5'
+n100_dt5_ntot6_s03_09_ns512='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/convergence_test/n100_smin03_smax09_ntot6e6_ns512_dt5/orb5_res.h5'
+n100_dt5_ntot7_s03_09_ns512='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/convergence_test/n100_smin03_smax09_ntot6e7_ns512_dt5/orb5_res.h5'
 
 
+m200_n60_dt5_ntot6='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m200/n60_smin03_smax09_ntot6e6_ns512_dt5/orb5_res.h5'
+m200_n60_dt5_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m200/n60_smin03_smax09_ntot6e7_ns512_dt5/orb5_res.h5'
+m200_n60_dt2_5_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m200/n60_smin03_smax09_ntot6e7_ns512_dt2_5/orb5_res.h5'
+m200_n60_dt1_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m200/n60_smin03_smax09_ntot6e7_ns512_dt1/orb5_res.h5'
+m200_n60_dt05_ntot6='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m200/n60_smin03_smax09_ntot6e6_ns512_dt05/orb5_res.h5'
+m200_n60_dt05_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m200/n60_smin03_smax09_ntot6e7_ns512_dt05/orb5_res.h5'
+
+
+m400_n60_dt5_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m400/n60_smin03_smax09_ntot6e7_ns512_dt5/orb5_res.h5'
+m400_n60_dt2_5_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m400/n60_smin03_smax09_ntot6e7_ns512_dt2_5/orb5_res.h5'
+m400_n60_dt1_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m400/n60_smin03_smax09_ntot6e7_ns512_dt1/orb5_res.h5'
+
+m400_n60_dt05_ntot6='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m400/n60_smin03_smax09_ntot6e6_ns512_dt05/orb5_res.h5'
+m400_n60_dt05_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m400/n60_smin03_smax09_ntot6e7_ns512_dt05/orb5_res.h5'
+
+m800_n60_dt05_ntot6='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m800/n60_smin03_smax09_ntot6e6_ns512_dt05/orb5_res.h5'
+m800_n60_dt05_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m800/n60_smin03_smax09_ntot6e7_ns512_dt05/orb5_res.h5'
+m800_n60_dt5_ntot6='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m800/n60_smin03_smax09_ntot6e6_ns512_dt5/orb5_res.h5'
+
+
+#ES sims 2761 SUPRA__________________________
+#_________n=60_______________________________
 '''
-amplitude_phi_max(path_n110_s_test,r's test')
-amplitude_phi_max(path_n110,r'$n=110$')
-amplitude_phi_max(path_200,r'$n=200$')
-amplitude_phi_max(path_240,r'$n=240$')
-amplitude_phi_max(path_260,r'$n=260$')
+amplitude_phi_max(n60_dt20_ntot7_s03_09,r'$n=60,dt=20, s=03\dots09, 10^7$')
+amplitude_phi_max(n60_dt5_ntot7_s03_09,r'$n=60, dt=5, s=03\dots09, 10^7$')
+amplitude_phi_max(n60_dt5_ntot6_s03_09,r'$n=60,dt=5, s=03\dots09, 10^6$')
 '''
+#_________n=100______________________________
+'''
+amplitude_phi_max(n100_dt5_ntot6_s03_09_ns512,r'$n=100, dt=5, s=03\dots09, 10^6$')
+amplitude_phi_max(n100_dt5_ntot7_s03_09_ns512,r'$n=100, dt=5, s=03\dots09, 10^7$')
+amplitude_phi_max(n100_dt5_ntot7_s03_09_ns1024,r'$n=100, dt=5, s=03\dots09, 10^7$')
 
-'''amplitude_phi_max(n60_dt5_ntot7_s03_09,r'$n60, dt5, ntot7, s03-09$')
-amplitude_phi_max(n60_dt5_ntot6_s03_09,r'$n60,dt5, ntot6, s03-09$')
-amplitude_phi_max(n100_dt10_ntot7_s04_08,r'$n100, dt10, ntot7, s04-08$')
-amplitude_phi_max(n100_dt10_ntot7_s03_09,r'$n100, dt10, ntot7, s03-09$')
-amplitude_phi_max(n100_dt5_ntot7_s03_09,r'$n100, dt5, ntot7, s03-09$')'''
-
-#ampltude_phi_legend
+amplitude_phi_max(n100_dt10_ntot7_s04_08,r'$n=100, dt=10, s=04\dots08, 10^7$')
+amplitude_phi_max(n100_dt10_ntot7_s03_09,r'$n=100, dt=10, s=03\dots09, 10^7$')
+amplitude_phi_max(n100_dt5_ntot7_s03_09_ns1024,r'$n=100, dt=5, s=03\dots09, 10^7$')
+'''
 #EM sims 2761 SUPRA__________________________
-amplitude_phi_max(m200_n60_dt5_ntot6,r'$m200, dt5 ntot6$')
-amplitude_phi_max(m200_n60_dt5_ntot7,r'$m200, dt5 ntot7$')
-amplitude_phi_max(m200_n60_dt2_5_ntot7,r'$m200, dt2.5 ntot7$')
-amplitude_phi_max(m200_n60_dt1_ntot7,r'$m200, dt1 ntot7$')
+'''
+plot(5000,10, label=r'$n=60, s=03\dots09:$',color='w')
 
-amplitude_phi_max(m400_n60_dt5_ntot7,r'$m400, dt5 ntot7$')
-amplitude_phi_max(m400_n60_dt2_5_ntot7,r'$m400, dt2.5 ntot7$')
-amplitude_phi_max(m400_n60_dt1_ntot7,r'$m400, dt1 ntot7$')
+amplitude_phi_max(m200_n60_dt5_ntot6,r'$m_H/m_e=200, dt=5, 10^6$')
+amplitude_phi_max(m200_n60_dt5_ntot7,r'$m_H/m_e=200, dt=5, 10^7$')
+amplitude_phi_max(m200_n60_dt2_5_ntot7,r'$m_H/m_e=200, dt=2.5, 10^7$')
+amplitude_phi_max(m200_n60_dt1_ntot7,r'$m_H/m_e=200, dt=1, 10^7$')
+amplitude_phi_max(m200_n60_dt05_ntot6,r'$m_H/m_e=200, dt=0.5, 10^6$')
+amplitude_phi_max(m200_n60_dt05_ntot7,r'$m_H/m_e=200, dt=0.5, 10^7$')
 
-phi_space_plot(m400_n60_dt2_5_ntot7)
 
-'''amplitude_phi_max(path_kin_n110_dt5_n7,r'$dt5_n7$')
-amplitude_phi_max(path_kin_n110_dt10_n7,r'$dt10_n7$')
-amplitude_phi_max(path_kin_n110_dt10_n7_high,r'$dt10_n7_high$')
-amplitude_phi_max(path_kin_n110_dt5_n8,r'$dt5_n8$')'''
+amplitude_phi_max(m400_n60_dt5_ntot7,r'$m_H/m_e=400, dt=5, 10^7$')
+#amplitude_phi_max(m400_n60_dt2_5_ntot7,r'$m_H/m_e=400, dt=2.5, 10^7$')
+#amplitude_phi_max(m400_n60_dt1_ntot7,r'$m_H/m_e=400, dt=1, 10^7$')
+#amplitude_phi_max(m400_n60_dt05_ntot6,r'$m_H/m_e=400, dt=0.5, 10^6$')
+#amplitude_phi_max(m400_n60_dt05_ntot7,r'$m_H/m_e=400, dt=0.5, 10^7$')
+
+amplitude_phi_max(m800_n60_dt5_ntot6,r'$m_H/m_e=800, dt=5, 10^6$')
+amplitude_phi_max(m800_n60_dt05_ntot6,r'$m_H/m_e=800, dt=0.5, 10^6$')
+amplitude_phi_max(m800_n60_dt05_ntot7,r'$m_H/m_e=800, dt=0.5, 10^7$')
+'''
+
+#amplitude_phi_max(n40,r'$n=40,dt=20, s=02\dots08, 10^7$')
+#amplitude_phi_max(n60_dt20_ntot7_s03_09,r'$n=60,dt=20, s=03\dots09, 10^7$')
+#amplitude_phi_max(n80,r'$n=80,dt=20, s=02\dots08, 10^7$')
+'''amplitude_phi_max(n100_dt10_ntot7_s03_09,r'$n=100,dt=10, s=03\dots09, 10^7$')
+amplitude_phi_max(n100_ES,r'$n=100,dt=20, s=02\dots08, 10^7$')
+amplitude_phi_max(n120_ES,r'$n=120,dt=20, s=02\dots08, 10^7$')
+amplitude_phi_max(n140_ES,r'$n=140,dt=20, s=02\dots08, 10^7$')
+amplitude_phi_max(n170_ES,r'$n=170,dt=20, s=02\dots08, 10^7$')
+amplitude_phi_max(n200_ES,r'$n=200,dt=20, s=02\dots08, 10^7$')#
+'''
+amplitude_phi_max(n10_EM,r'$n=10,dt=, s=02\dots08, 10^7$')
+amplitude_phi_max(n20_EM,r'$n=20,dt=, s=02\dots08, 10^7$')
+amplitude_phi_max(n30_EM,r'$n=30,dt=, s=02\dots08, 10^7$')
+amplitude_phi_max(n40_EM,r'$n=40,dt=, s=02\dots08, 10^7$')
+amplitude_phi_max(m200_n60_dt5_ntot7,r'$n=60,dt=, s=02\dots08, 10^7$')
+#amplitude_phi_max(n80_EM,r'$n=80,dt=, s=02\dots08, 10^7$')
+#amplitude_phi_max(n100_EM,r'$n=100,dt=, s=02\dots08, 10^7$')
+
+
+
+#amplitude_phi_max(m400_n60_dt5_ntot7,r'$m_H/m_e=400, dt=5, 10^7$')
+#amplitude_phi_max(n60_dt20_ntot7_s03_09,r'$ES$')
+
+
+
+'''amplitude_phi_max(m200_n60_dt5_ntot7,r'$m_H/m_e=200, dt=5, 10^7$')
+amplitude_phi_max(m400_n60_dt5_ntot7,r'$m_H/m_e=400, dt=5, 10^7$')
+amplitude_phi_max(m800_n60_dt5_ntot6,r'$m_H/m_e=800, dt=5, 10^6$')'''
 
 grid()
-legend(fontsize=14)
-#xlim(30000, 60000)
-#ylim(1.2e-8, 5.5e-8)
-
+legend(fontsize=12)
+#xlim(0, 5000)
+#ylim(1e-4, 1e-3)
 ax = gca()
 tight_layout()
+#savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/potential/2761_convergence/phi_convergence_ES_n60.pdf', dpi=300)
+#savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/potential/2761_convergence/phi_convergence_ES_n100-200.pdf', dpi=300)
+
+#phi_space_plot(n40_ES,-1)
+#phi_space_plot(n200_ES,-1)
+
+phi_space_plot(n10_EM,-1)
+phi_space_plot(n20_EM,-1)
+phi_space_plot(n30_EM,-1)
+phi_space_plot(n40_EM,-1)
+#phi_space_plot(n80_EM,-1)
+#phi_space_plot(n100_EM,-1)
+'''phi_space_plot(n20_EM,-1)
+phi_space_plot(n40_EM,100)
+phi_space_plot(n80_EM,-1)
+phi_space_plot(n100_EM,-1)
+'''
+#savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/potential/2761_convergence/phi_sc_ES_dt20_n200_ntot7.pdf', dpi=300)
 
 '''gamma_dt5_n7=(gamma_box_slopes(path_kin_n110_dt5_n7,i_s=0, tmin=35000, tmax=60000, n_boxes=4, min_pts_per_box=8,nsel_itg_loc='max_all_space'))[0]
 gamma_dt10_n7=(gamma_box_slopes(path_kin_n110_dt10_n7,i_s=0, tmin=35000, tmax=60000, n_boxes=4, min_pts_per_box=8,nsel_itg_loc='max_all_space'))[0]
@@ -98,5 +171,5 @@ print(gamma_dt10_n7_high*10**5,gamma_dt10_n7*10**5,gamma_dt5_n7*10**5,gamma_dt5_
 #plot_2D(path_dt10_ntot7, -1)
 #print(ITG_peak_finder(path_dt10_ntot6, tmin=10000, tmax=60000))
 #savefig('/media/test-Samsung-SSD/roma/Work/orb5_analysis/Pictures/linear_ITG/supra/phi_convergence.pdf', dpi=300)
-
+1
 

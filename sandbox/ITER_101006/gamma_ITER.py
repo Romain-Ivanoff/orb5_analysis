@@ -14,6 +14,33 @@ import sys
 sys.path.append('/media/test-Samsung-SSD/roma/Work/orb5_analysis/scripts/')
 from temp_convertion import temperature_fin
 from gamma import *
+rcParams.update({
+
+    "font.family": "serif",
+    "mathtext.fontset": "cm",
+    "font.size": 9,
+
+    "axes.labelsize": 11,
+    "axes.titlesize": 10,
+
+    "legend.fontsize": 9,
+
+    "xtick.labelsize": 9,
+    "ytick.labelsize": 9,
+
+    "xtick.direction": "in",
+    "ytick.direction": "in",
+    "xtick.top": True,
+    "ytick.right": True,
+
+    "axes.linewidth": 0.7,
+    "lines.linewidth": 1.0,
+})
+# Final physical size in journal
+fig_width = 3.35   # inches ≈ 85 mm
+fig_height = 2.8
+
+fig, ax = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
 path_ES_EP_adele='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/maxwellian-EP/T_prof/ES/nH01_dt20/orb5_res.h5'
 path_ES_noEP_adele='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/no-EP/ES_adiabatic/dt20_4species/orb5_res.h5'
@@ -80,42 +107,111 @@ gamma_ITG_ES_EP_SD1,err_ITG_ES_EP_SD1=slopes, stderrs
 
  
 #MAIN ITG BRANCH____________________________________________________________
-fig,ax=subplots(figsize=(7,6))
+#fig,ax=subplots(figsize=(7,6))
 formatter = ScalarFormatter(useMathText=True)
 formatter.set_powerlimits((-3, 3))
 ax.yaxis.set_major_formatter(formatter)
-ax.errorbar(0,gamma_ITG_ES_adele_noEP,err_ITG_ES_adele_noEP, marker='o',capsize=5, label=r'$n_f=0\%$ ES')
+ax.errorbar(0,gamma_ITG_ES_adele_noEP,err_ITG_ES_adele_noEP, marker='o',capsize=3,markersize=3, label=r'$\tilde{n}_f=0\%,\, ES$')
 #ax.errorbar(0,gamma_weakITG_ES_adele_noEP,err_weakITG_ES_adele_noEP, marker='o',capsize=5, label=r'$n_f=0\%$ ES adiabatic, 2nd ITG')
 #ax.errorbar(0,gamma_weakITG_ES_kinele_noEP,err_weakITG_ES_kinele_noEP, marker='o',mfc ='w',capsize=5, label=r'$n_f=0\%$ ES kinetic, 2nd ITG')
 
 #ax.errorbar(0,gamma_TEM_ES_noEP,err_TEM_ES_noEP, marker='x',capsize=5, label=r'$n_f=0\%$ ES kinetic, TEM')
 
-ax.errorbar(0,gamma_ITG_EM_noEP,err_ITG_EM_noEP, marker='o',mfc ='w',capsize=5, label=r'$n_f=0\%$, EM')
-#ax.errorbar(0,gamma_weakITG_EM_noEP,err_weakITG_EM_noEP, marker='s',mfc ='w',capsize=5, label=r'$n_f=0$ EM, 2nd ITG')
-ax.errorbar(0,gamma_ITG_ES_kinele_noEP,err_ITG_ES_kinele_noEP, marker='o',mfc ='w',capsize=5, label=r'$n_f=0\%$ ES kinetic')
+ax.errorbar(0,gamma_ITG_EM_noEP,err_ITG_EM_noEP, marker='o',mfc ='w',capsize=3,markersize=3, label=r'$\tilde{n}_f=0\%,\, EM$')
+#ax.errorbar(0,gamma_weakITG_EM_noEP,err_weakITG_EM_noEP, marker='s',mfc ='w',capsize=3,markersize=3, label=r'$n_f=0$ EM, 2nd ITG')
+ax.errorbar(0,gamma_ITG_ES_kinele_noEP,err_ITG_ES_kinele_noEP, marker='o',mfc ='w',capsize=3,markersize=3, label=r'$\tilde{n}_f=0\%,\, ES, \,kinetic$')
 
 
 
-ax.errorbar(1,gamma_ITG_ES_adele_EP,err_ITG_ES_adele_EP, marker='s',capsize=5, label=r'$n_f=1\%$ Maxwellian, ES')
+ax.errorbar(1,gamma_ITG_ES_adele_EP,err_ITG_ES_adele_EP, marker='s',capsize=3,markersize=3, label=r'$\tilde{n}_f=1\%,\,ES,\, Maxwellian$')
 #ax.errorbar(1,gamma_weakITG_ES_adele_EP,err_weakITG_ES_adele_EP, marker='s',capsize=5, label=r'$n_f=1\%$ ES adiabatic 2nd ITG')
 
-ax.errorbar(1,gamma_ITG_EM_EP,err_ITG_EM_EP, marker='s',mfc ='w',capsize=5, label=r'$n_f=1\%$ Maxwellian, EM')
-ax.errorbar(1,gamma_ITG_ES_EP_SD1,err_ITG_ES_EP_SD1, marker='s',capsize=5, label=r'$n_f=1\%$ slowingdown, ES')
+ax.errorbar(1,gamma_ITG_EM_EP,err_ITG_EM_EP, marker='s',mfc ='w',capsize=3,markersize=3, label=r'$\tilde{n}_f=1\%,\,EM,\, Maxwellian$')
+ax.errorbar(1,gamma_ITG_ES_EP_SD1,err_ITG_ES_EP_SD1, marker='s',capsize=3,markersize=3, label=r'$\tilde{n}_f=1\%, \,ES,\, SD$')
 
 #print((gamma_ITG_ES_adele_noEP-gamma_ITG_ES_adele_EP)/gamma_ITG_ES_adele_noEP)
 #print((gamma_ITG_EM_noEP-gamma_ITG_EM_EP)/gamma_ITG_EM_noEP)
 ax.axhline(y=gamma_ITG_ES_adele_noEP, xmin=0, xmax=1, ls='--')
 ax.axhline(y=gamma_ITG_EM_noEP, xmin=0, xmax=1, ls='--', color='orange')
-ax.grid()
-ax.legend(fontsize=16)
-ax.set_xlabel(r'$\tilde{n}_f, \%$', fontsize=18)
-ax.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$", fontsize=18)
-rc('xtick', labelsize=16)
-rc('ytick', labelsize=16)
-tight_layout()
-#
+#ax.grid()
+ax.legend(loc='center')
+ax.set_xlabel(r'$\tilde{n}_f, \%$')
+ax.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
+rc('xtick')
+rc('ytick')
+
+ax.text(
+        0.03,
+        0.96,
+        'b)',
+        transform=ax.transAxes,
+        fontsize=8,
+        va='top',
+        ha='left',
+        color='black'
+    )
+
 #savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/ITER/slowingdown/growthrate/ITER_gamma_ITG_kin.pdf')
 #savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/ITER/slowingdown/growthrate/ITER_gamma_ITG_kin.png', dpi=300, bbox_inches='tight')
+#fig.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/ITER_gamma_ITG_kin.pdf')
+
+
+#TH scan from old sims:
+fig2, ax2 = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
+formatter = ScalarFormatter(useMathText=True)
+formatter.set_powerlimits((-3, 3))
+ax2.yaxis.set_major_formatter(formatter)
+# x-axis
+x_nf1  = [0, 10, 100]
+x_nf10 = [0, 10, 100]
+
+# nf = 1%  (blue)
+y_nf1 = [
+    2.907/100000,
+    2.900/100000,
+    2.855/100000,
+]
+
+# estimated error bars
+yerr_nf1 = [
+    0.053/100000,
+    0.055/100000,
+    0.062/100000,
+]
+
+# nf = 10%  (orange)
+y_nf10 = [
+    2.908/100000,
+    2.825/100000,
+    2.400/100000,
+]
+
+# estimated error bars
+yerr_nf10 = [
+    0.053/100000,
+    0.038/100000,
+    0.023/100000,
+]
+
+ax2.errorbar(x_nf1,y_nf1,yerr_nf1,marker='o',capsize=3,markersize=3, label=r'$\tilde{n}_f=1\%$')
+ax2.errorbar(x_nf1,y_nf10,yerr_nf10,marker='o',capsize=3,markersize=3, label=r'$\tilde{n}_f=10\%$')
+ax2.legend()
+ax2.set_xlabel(r'$T_f/T_i$')
+ax2.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
+rc('xtick')
+rc('ytick')
+ax2.set_ylim(0.0000235,0.0000304)
+ax2.text(
+        0.03,
+        0.96,
+        'a)',
+        transform=ax2.transAxes,
+        fontsize=8,
+        va='top',
+        ha='left',
+        color='black'
+    )
+#fig2.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/ITER-gamma-TH.pdf')
 
 '''
 #WEAK ITG___________________________________________________________________

@@ -52,7 +52,7 @@ def res_curve(path,TH,tmin, tmax, nsel_adhoc=True, nsel_slowingdown=False):#reso
     if nsel_slowingdown==True:
         0#To recalculate with E_birth
     if nsel_adhoc==True:
-        i_s= ITG_peak_finder(path, i_time=-1)
+        i_s= ITG_peak_finder(path)
         s=phi_s[i_s]
         w=omega(path, i_s, tmin,tmax)
         w=w*180 #in omega_ci units for adhoc case
