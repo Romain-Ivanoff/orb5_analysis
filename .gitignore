@@ -231,7 +231,8 @@ __pycache__/
 *.out
 *.log
 *.nc
-
+*.npz
+*.json
 # large folders
 simulations/
 Pictures/
