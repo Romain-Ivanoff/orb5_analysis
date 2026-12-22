@@ -6,7 +6,7 @@ from matplotlib.animation import FuncAnimation
 from matplotlib.colors import LogNorm
 from scipy.signal import find_peaks
 import sys
-sys.path.append('/media/test-Samsung-SSD/roma/ITG_from_Alexey/Scripts/')
+sys.path.append('/media/test-Samsung-SSD/roma/Work/orb5_analysis/scripts/')
 from Space_profiles import *
 
 rcParams.update({
@@ -39,8 +39,8 @@ fig, ax = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
 
 
-path_full='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/maxwellian-EP/T_prof/ES/nH01_dt20/orb5_res.h5'
-#path_full='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/slowingdown-EP/test/EM_dt20_nH01/orb5_res.h5'
+path_full='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/maxwellian-EP/T_prof/ES/nH01_dt20/orb5_res.h5'
+#path_full='/media/test-Samsung-SSD/roma/Work/simulations/ITER/slowingdown-EP/test/EM_dt20_nH01/orb5_res.h5'
 struct=File(path_full,'r')
 nf=array(struct["/equil/profiles/fast/n_pic"])
 ni=array(struct["/equil/profiles/hydrogen/n_pic"])
@@ -124,10 +124,10 @@ T_speak_i = 7.846000000000000000e+03
 n_speak_e = 4.258000000000000000
 T_speak_e = 8.006000000000000000e+03
 
-n_speak_b = 8.516000000000000000/100
+n_speak_b = 8.516000000000000000
 T_speak_b = 7.846000000000000000e+03
 
-n_speak_n = 3.286700000000000000/100
+n_speak_n = 3.286700000000000000
 T_speak_n = 7.846000000000000000e+03
 
 n_speak_f = 4.258000000000000000/100 
@@ -136,20 +136,20 @@ T_speak_f = 240.0000000000000000e+03
 fig2, ax2 = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
 ax2.plot(s, Te*T_speak_e/1000,linestyle='--', label=r'$T_e$')
-ax2.plot(s, Ti*T_speak_i/1000,linestyle='--', label=r'$T_i$')
+ax2.plot(s, Ti*T_speak_i/1000,linestyle='--', label=r'$T_H, T_{Ne}, T_{Be}$')
 
-ax2.plot(s, Tn*T_speak_n/1000,linestyle='--', label=r'$T_n$')
-ax2.plot(s, Tb*T_speak_b/1000,linestyle='--', label=r'$T_b$')
+"""ax2.plot(s, Tn*T_speak_n/1000,linestyle='--', label=r'$T_n$')
+ax2.plot(s, Tb*T_speak_b/1000,linestyle='--', label=r'$T_b$')"""
 #ax2.plot(s, Tf*T_speak_f/1000/100,linestyle='--', label=r'$T_f\,/100$')
 #ax2.plot(s, Tf*T_speak_f/100000,color='k', label=r'$T_f\,/100$')
 ax3=ax2.twinx()
 ax3.plot(s, ne*n_speak_e, label=r'$n_e$')
-ax3.plot(s, ni*n_speak_i, label=r'$n_i$')
+ax3.plot(s, ni*n_speak_i, label=r'$n_H$')
 #ax3.plot(s, nf*n_speak_f, label=r'$n_f$')
-ax3.plot(s, nn*n_speak_n, label=r'$n_n$')
-ax3.plot(s, nb*n_speak_b, label=r'$n_b$')
+ax3.plot(s, nn*n_speak_n*50, label=r'$n_{Ne}\cdot50$')
+ax3.plot(s, nb*n_speak_b*10, label=r'$n_{Be}\cdot10$')
 
-ax2.set_xlabel(r"$s$")
+ax2.set_xlabel(r"$s=\sqrt{(\Psi_n)}$")
 ax2.set_ylabel(r"$T, keV$")
 ax3.set_ylabel(r"$n, 10^{19}\, m^{-3}$")
 ax2.set_ylim(0,8.9)
@@ -157,8 +157,8 @@ nmin=-n_speak_e*0.02
 nmax=n_speak_e*1.1
 ax3.set_ylim(nmin,nmax)
 #ax2.grid()
-ax2.legend(loc='lower left')
-ax3.legend(loc='lower center')
+ax2.legend(loc='lower left', bbox_to_anchor=(0, -0.02))
+ax3.legend(loc='lower center', bbox_to_anchor=(0.65, -0.02))
 rc('xtick')
 rc('ytick')
 ax2.text(
@@ -171,7 +171,7 @@ ax2.text(
         ha='left',
         color='black'
     )
-#fig2.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/ITER-nT.pdf')
+#fig2.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/UPD_ITER-nT.pdf')
 
 #fig2.tight_layout()
 #savefig('/media/test-Samsung-SSD/roma/Work/orb5_analysis/Pictures/linear_ITG/ITER/maxwellian/eq_profiles/ITER-nT.pdf')
@@ -179,16 +179,16 @@ ax2.text(
 fig4, ax4 = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
 ax4.plot(s_q, q, label=r'$q$')
-ax4.set_xlabel(r"$s$")
+ax4.set_xlabel(r"$s=\sqrt{(\Psi_n)}$")
 ax4.set_ylabel(r"$q$")
 ax4.text(
-        0.01,
-        0.735,
+        0.03,
+        0.96,
         'a)',
-        transform=ax2.transAxes,
+        transform=ax4.transAxes,
         fontsize=8,
         va='top',
         ha='left',
         color='black'
     )
-#fig4.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/ITER_q.pdf')
+#fig4.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/UPD_ITER_q.pdf')

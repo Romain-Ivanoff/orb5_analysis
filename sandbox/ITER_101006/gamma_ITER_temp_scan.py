@@ -40,6 +40,7 @@ rcParams.update({
 fig_width = 3.35   # inches ≈ 85 mm
 fig_height = 2.8
 
+
 fig, ax = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
 time_start=135000

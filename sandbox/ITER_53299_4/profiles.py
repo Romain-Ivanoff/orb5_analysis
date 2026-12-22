@@ -5,6 +5,10 @@ from matplotlib.pyplot import *
 from matplotlib.animation import FuncAnimation
 from matplotlib.colors import LogNorm
 from scipy.signal import find_peaks
+import matplotlib.pyplot as plt
+from matplotlib.ticker import ScalarFormatter
+from mpl_toolkits.axes_grid1.inset_locator import inset_axes, mark_inset
+
 import sys
 sys.path.append('/media/test-Samsung-SSD/roma/ITG_from_Alexey/Scripts/')
 #from Space_profiles import *
@@ -14,7 +18,7 @@ sys.path.append('/media/test-Samsung-SSD/roma/ITG_from_Alexey/Scripts/')
 ES_dt10_ntot7_s03_08='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_53299_4/noEP/ES_adele/convergence/n100_dt10_ntot7_s03_08/orb5_res.h5'
 
 path_supra='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/toroidal_scan/n80/orb5_res.h5'
-path=path_supra
+path=ES_dt10_ntot7_s03_08
 struct=File(path,'r')
 '''nf=array(struct["/equil/profiles/fast/n_pic"])
 ni=array(struct["/equil/profiles/D/n_pic"])
@@ -67,11 +71,11 @@ ax.set_xlabel(r"$r/a$", fontsize=18)
 rc('xtick', labelsize=16)
 rc('ytick', labelsize=16)
 ax.set_ylim(0,12)
-ax.set_xlim(0.3,0.5)
+#ax.set_xlim(0.3,0.5)
 
 fig.tight_layout()
 
-fig1,ax1=subplots(figsize=(7,6))
+"""fig1,ax1=subplots(figsize=(7,6))
 formatter = ScalarFormatter(useMathText=True)
 formatter.set_powerlimits((-3, 3))
 ax1.yaxis.set_major_formatter(formatter)
@@ -87,6 +91,52 @@ ax1.set_xlabel(r"$s$", fontsize=18)
 rc('xtick', labelsize=16)
 rc('ytick', labelsize=16)
 
-ax1.set_xlim(0.3,0.7)
-ax1.set_ylim(0.9,1.5)
+#ax1.set_xlim(0.3,0.7)
+#ax1.set_ylim(0.9,1.5)
 fig.tight_layout()
+"""
+
+
+# Set up your main plot
+fig1, ax1 = plt.subplots(figsize=(7, 6))
+
+formatter = ScalarFormatter(useMathText=True)
+formatter.set_powerlimits((-3, 3))
+ax1.yaxis.set_major_formatter(formatter)
+
+# Main q-profile plot
+ax1.plot(s_q, q, linewidth=1, label="q-profile")
+
+ax1.grid(True)
+ax1.set_ylabel(r"$q$", fontsize=18)
+ax1.set_xlabel(r"$s$", fontsize=18)
+plt.tick_params(axis="both", labelsize=16)
+
+# -------------------------------------------------------------
+# 1. CREATE INSET ZOOM AXES
+# width & height: percentage of main plot area (e.g., 40% width, 35% height)
+# loc: placement inside main plot ('upper right', 'center right', 'lower left', etc.)
+# -------------------------------------------------------------
+ax_inset = inset_axes(ax1, width="54.5%", height="20%", loc=6, borderpad=2)
+
+# 2. Plot the same data inside the inset box
+ax_inset.plot(s_q, q, linewidth=1.5, color="C0")
+
+# 3. Define the zoom limits for the core region (Adjust these values!)
+ax_inset.set_xlim(0, 0.6)  # e.g., core radial range
+ax_inset.set_ylim(0.96, 1.04)  # tight y-limits to highlight oscillations
+ax_inset.axhline(y=1.0, color="k", linestyle="-", linewidth=.5, label="q=1")
+
+ax_inset.grid(True, linestyle=":", alpha=0.7)
+ax_inset.tick_params(labelsize=11)  # slightly smaller ticks for the inset
+ax_inset.set_xticks([])
+ax_inset.set_yticks([1])
+# 4. Draw connecting lines/rectangle between main plot and inset box
+# loc1=2 and loc2=4 specify which corners of the box connect
+mark_inset(ax1, ax_inset, loc1=2, loc2=4, fc="none", ec="r", linestyle="--")
+# -------------------------------------------------------------
+
+#ax1.legend(fontsize=16)
+fig1.tight_layout()
+#plt.show()
+#savefig("/media/test-Samsung-SSD/roma/Work/Pictures/SAW/q_profile.pdf", dpi=300)

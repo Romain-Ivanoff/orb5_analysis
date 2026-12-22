@@ -59,15 +59,16 @@ def ITG_peak_finder_old(path, tmin=10000,tmax=30000):
 
     return i_s_max
  
-def ITG_peak_finder(path, tmin=None, tmax=None, smin=None,smax=None):
+def ITG_peak_finder_old1(path, tmin=None, tmax=None, smin=None,smax=None):
     #Function to find the peak of the ITG by takinfg the average in poloidal plane 
     phi_sc, phi_t,phi_s,phi_theta = phi_extraction(path)
-    
+    print(smin)
     if smin != None and smax != None:
         if smin<1 and smax<1:
             smin=np.argmin(np.abs(phi_s-smin))
             smax=np.argmin(np.abs(phi_s-smax))
     i_tmin,i_tmax,=0,0
+
     if tmin!=None:
         i_tmin=np.argmin(np.abs(phi_t-tmin))
     if tmax!=None:
@@ -82,10 +83,42 @@ def ITG_peak_finder(path, tmin=None, tmax=None, smin=None,smax=None):
     print('max itg s=',phi_s[i_s_max])
     return i_s_max
 
-def ITG_peak_s(path,tmin,tmax):
+
+def ITG_peak_finder(path, tmin=None, tmax=None, smin=None,smax=None):
+    #Function to find the peak of the ITG by takinfg the average in poloidal plane,
+    #Now takes only tmax
+    phi_sc, phi_t,phi_s,phi_theta = phi_extraction(path)
+    
+    if smin != None and smax != None:
+        if smin<1 and smax<1:
+            smin_idx=np.argmin(np.abs(phi_s-smin))
+            smax_idx=np.argmin(np.abs(phi_s-smax))
+    else:
+        smin_idx=0
+        smax_idx=-1
+    i_tmin,i_tmax,=0,-1
+    
+    if tmin!=None:
+        i_tmin=np.argmin(np.abs(phi_t-tmin))
+    if tmax!=None:
+        i_tmax=np.argmin(np.abs(phi_t-tmax))
+    
+
+    max_phi_in_t=np.zeros(len(phi_s))
+    
+    for i_s in range (len(phi_s)):
+        max_phi_in_t[i_s]=(abs(np.max(phi_sc[i_tmin:i_tmax,:,i_s])))
+
+    #aver_phi_in_t=aver_phi_in_t[smin_idx:smax_idx]
+    i_s_max=argmin(abs(max_phi_in_t-max(max_phi_in_t[smin_idx:smax_idx])))
+    print('max itg s=',phi_s[i_s_max])
+    
+    return i_s_max
+
+def ITG_peak_s(path,tmin,tmax,smin=None,smax=None):
     struct=File(path,'r')
     phi_s=array(struct["/data/var2d/generic/potsc/coord1"])
     struct.close()
-    i_s=ITG_peak_finder(path,tmin, tmax)
+    i_s=ITG_peak_finder(path,tmin, tmax, smin,smax)
     s=phi_s[i_s]
     return s

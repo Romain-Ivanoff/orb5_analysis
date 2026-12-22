@@ -234,8 +234,12 @@ __pycache__/
 
 # large folders
 simulations/
+Pictures/
 output/
 runs/
+falcon/
+chease/
+orb5-diags-panel-desktop-gui/
 
 # plots (optional)
 *.png

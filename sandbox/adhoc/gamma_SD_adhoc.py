@@ -45,14 +45,29 @@ fig_height = 2.8
 fig, ax = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
 
-base_path_TH='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/temperature_scan/pitagora/'
-base_path_SD_iso='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/isotropic/'
-base_path_SD_aniso='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/anisotropic/'
-path_TH00='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/const_beta_scan/pitagora/lin-n20-nH10-TH00/orb5_res.h5'
-#base_path_TH='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/ES/adiabatic_electrons/temperature_scan/leonardo/gamma-comparison-SD'
-#base_path_TH='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/ES/adiabatic_electrons/temperature_scan/pitagora/'
+base_path_TH='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/maxwellian/temperature_scan/pitagora/'
+base_path_SD_iso='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/isotropic/'
+base_path_SD_aniso='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/anisotropic/'
+path_TH00='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/maxwellian/const_beta_scan/pitagora/lin-n20-nH10-TH00/orb5_res.h5'
+#base_path_TH='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/maxwellian/ES/adiabatic_electrons/temperature_scan/leonardo/gamma-comparison-SD'
+#base_path_TH='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/maxwellian/ES/adiabatic_electrons/temperature_scan/pitagora/'
+base_path_EM_Max='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/beta01perc_m1800/Maxwellian/'
+base_path_EM_SD='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/beta01perc_m1800/SD/'
+path_EM_TH00='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/beta01perc_m1800/n20_noEP/orb5_res.h5'
+
+
 tmin=10000
 tmax=30000
+
+#EM
+"""base_path_SD_iso=base_path_TH
+base_path_TH=base_path_EM_Max
+base_path_SD_aniso=base_path_EM_SD
+path_TH00=path_EM_TH00
+
+tmin=10000
+tmax=30000"""
+
 #TH, gamma_scan, err_scan=gamma_temp_scan(base_path_TH,i_s=160,nsel_max_itg=True, tmin=10000, tmax=30000, min_pts_per_box=8)
 TH, gamma_scan, err_scan=gamma_temp_scan(base_path_TH,i_s=144,nsel_itg_loc='max_all_space', tmin=tmin, tmax=tmax, min_pts_per_box=8)
 TH_SD_iso, gamma_scan_SD_iso, err_scan_SD_iso=gamma_temp_scan(base_path_SD_iso,i_s=144,nsel_itg_loc='max_all_space', tmin=tmin, tmax=tmax, min_pts_per_box=8,nl_slowingdown=True)
@@ -74,11 +89,24 @@ formatter = ScalarFormatter(useMathText=True)
 #print(TH_SD_iso)
 formatter.set_powerlimits((-3, 3))
 ax.yaxis.set_major_formatter(formatter)
-#ax.errorbar(TH00, gamma_0, err_0, marker='s',mfc ='w',capsize=5, label=r'$n_f=0$')
 
-ax.errorbar(TH[0:-1], gamma_scan[0:-1], err_scan[0:-1], marker='s',mfc ='w',capsize=3,markersize=3, label=r'$Maxwellian$')
+#Addidng 0 point to the arrays:
+#______________________
+"""err_scan=np.append(err_0,err_scan)
+TH=np.append(0,TH)
+gamma_scan=np.append(gamma_0,gamma_scan)
+
+err_scan_SD_aniso=np.append(err_0,err_scan_SD_aniso)
+TH_SD_aniso=np.append(0,TH_SD_aniso)
+gamma_scan_SD_aniso=np.append(gamma_0,gamma_scan_SD_aniso)"""
+#_________________________
+
+ax.errorbar(TH[0:-1], gamma_scan[0:-1], err_scan[0:-1], marker='s',capsize=3,markersize=3, label=r'$Maxwellian$')
 ax.errorbar(TH_SD_iso, gamma_scan_SD_iso, err_scan_SD_iso, marker='o',capsize=3,markersize=3, label=r'$Isotropic \, \,SD$')
 ax.errorbar(TH_SD_aniso, gamma_scan_SD_aniso, err_scan_SD_aniso, marker='o',capsize=3,markersize=3, label=r'$\xi=-0.66,\,\sigma=0.22$')
+
+#ax.errorbar(TH00, gamma_0, err_0, marker='s',mfc ='w',capsize=5, label=r'$n_f=0$')
+ax.hlines(0.0004045, -5,105, color='k', linestyle='--', label=r'$dilution$')
 
 #ax.grid()
 ax.legend()
@@ -87,7 +115,8 @@ ax.set_xlabel(r'$T_{f}\,/T_i$')
 ax.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
 rc('xtick')
 rc('ytick')
-ax.set_ylim(0.000375,0.000458)
+#ax.set_ylim(0.000375,0.000458)
+ax.set_xlim(-3,55)
 ax.text(
         0.03,
         0.96,
@@ -99,7 +128,7 @@ ax.text(
         color='black'
     )
 #savefig('/media/test-Samsung-SSD/roma/Work/orb5_analysis/Pictures/linear_ITG/adhoc/slowingdown/growthrate/temperature_scan/gamma_SD_temp_scan.pdf')
-#fig.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/gamma_SD_temp_scan.pdf')
+#fig.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/UPD_gamma_SD_temp_scan.pdf')
 
 
 

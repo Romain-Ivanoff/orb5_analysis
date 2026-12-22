@@ -41,7 +41,7 @@ def get_ion_name_auto(path):
     # If the loop finishes without returning, no known species was found
     raise KeyError("Could not find any known species in the '/parameters/' group.")
 
-def n_kperp_convertion(path, pathogropsi,tmin,tmax):
+def n_kperp_convertion(path, pathogropsi,tmin,tmax,smin=None,smax=None):
     ion_name=get_ion_name_auto(path)
     struct=File(pathogropsi,'r')
     R=array(struct["/data/var2d/R"])
@@ -72,13 +72,11 @@ def n_kperp_convertion(path, pathogropsi,tmin,tmax):
     
     mi=1.67*10**(-27)*index_mass*atomic_mass
     e=1.6*10**(-19)
-
-    idx_q = np.argmin(np.abs(ITG_peak_s(path,tmin,tmax)-s_q))
-    idx_s = np.argmin(np.abs(ITG_peak_s(path,tmin,tmax)-s_r))
+    idx_q = np.argmin(np.abs(ITG_peak_s(path,tmin,tmax,smin,smax)-s_q))
+    idx_s = np.argmin(np.abs(ITG_peak_s(path,tmin,tmax,smin,smax)-s_r))
     q=q[idx_q]
     r_itg=r_s[0,idx_s]/d_norm-R0/d_norm
     kperprhoi=(n*q*sqrt(mi/e*Te_speak)/B/r_itg)[0] #minor radius in meters
-    
     '''#plot(s_r,r_s[0]/d_norm-6)
     print('n=',n)
     print('s=',ITG_peak_s(path,tmin,tmax))

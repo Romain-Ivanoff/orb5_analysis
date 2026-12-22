@@ -45,6 +45,9 @@ def plot_curve(base_path, path_ogyropsi,tmin,tmax, ax, label='test',color='k', n
 ogorpsi_path='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_53299_4/noEP/ES_adele/toroidal_scan/n120/ogyropsi.ITER_53299_4_1.0.h5'
 #path_ES='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_53299_4/noEP/ES_adele/toroidal_scan'
 path_ES='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_53299_4/reduced_window/noEP'
+path_ES="/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_53299_4/ITG/ES_adele_noEP"
+#path_ES="/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_53299_4/ITG/ES_adele_noEP"
+
 
 fig,ax=subplots(figsize=(7,6))
 formatter = ScalarFormatter(useMathText=True)
@@ -66,5 +69,5 @@ ax.set_ylabel(r"$\gamma\cdot(c_s/R)^{-1}$", fontsize=18)
 rc('xtick', labelsize=16)
 rc('ytick', labelsize=16)
 fig.tight_layout()
-#savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/growthrate/gamam_toroidal_2761_renorm.pdf')
-#savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/growthrate/gamam_toroidal_2761_renorm.png', dpi=300)
+#savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/growthrate/gamma_toroidal_2761_renorm.pdf')
+#savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/supra/noEP/growthrate/gamma_toroidal_2761_renorm.png', dpi=300)

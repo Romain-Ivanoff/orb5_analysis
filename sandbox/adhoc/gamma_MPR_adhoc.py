@@ -46,9 +46,9 @@ fig, ax = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 tmin, tmax=10000,30000
 species=['deuterium','fast']
 
-base_path_TH='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/ES/adiabatic_electrons/temperature_scan/pitagora/MPR'
-base_path_SD_iso='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/isotropic/'
-base_path_SD_aniso='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/anisotropic/'
+base_path_TH='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/maxwellian/ES/adiabatic_electrons/temperature_scan/pitagora/MPR'
+base_path_SD_iso='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/isotropic/'
+base_path_SD_aniso='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/anisotropic/'
 
 
 #from phi:
@@ -58,20 +58,20 @@ TH_SD_aniso_phi, gamma_scan_SD_aniso_phi, err_scan_SD_aniso_phi=gamma_temp_scan(
 '''
 
 #from MPR:
-path_maxw='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/temperature_scan/pitagora/MPR' 
+path_maxw='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/maxwellian/temperature_scan/pitagora/MPR' 
 TH_maxw,gamma_scan_maxw=gamma_MPR_temp_scan(path_maxw,species, tmin, tmax)
 
-path_iso='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/isotropic' 
+path_iso='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/isotropic' 
 TH_iso,gamma_scan_iso=gamma_MPR_temp_scan(path_iso,species, tmin, tmax,nl_slowingdown=True)
 
-path_aniso='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/anisotropic' 
+path_aniso='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/anisotropic' 
 TH_aniso,gamma_scan_aniso=gamma_MPR_temp_scan(path_aniso,species, tmin, tmax,nl_slowingdown=True)
 
 #test iso:   
-'''path_iso_test='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/isotropic/resolution_test' 
+'''path_iso_test='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/isotropic/resolution_test' 
 TH_iso_test,gamma_scan_iso_test=gamma_MPR_temp_scan(path_iso_test,species, tmin, tmax,nl_slowingdown=True)
 
-path_iso_new='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/isotropic/increased-res/' 
+path_iso_new='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/slowingdown/ES/adiabatic_electrons/temperature_scan/pitagora/isotropic/increased-res/' 
 TH_iso_new,gamma_scan_iso_new=gamma_MPR_temp_scan(path_iso_new,species, tmin, tmax,nl_slowingdown=True)
     '''  
 
@@ -152,7 +152,7 @@ ax.legend()
 
 ax.set_xlabel(r'$T_{f}\,/T_i$')
 ax.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
-
+ax.hlines(0, 0, 100, color='k', linestyle='--')
 rc('xtick')
 rc('ytick')
 ax.set_ylim(-0.000049,0.000055)

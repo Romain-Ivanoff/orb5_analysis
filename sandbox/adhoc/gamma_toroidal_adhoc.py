@@ -51,15 +51,19 @@ from gamma import *
 from kperp import n_kperp_convertion_folder
 from kperp import n_kperp_convertion_folder_adhoc
 
-base_alexey_lx180='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/noEP/toroidal_scan/lx180/'
-base_alexey_lx360='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/noEP/toroidal_scan/lx360/'
-base_alexey_lx360_eta='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/noEP/toroidal_scan/lx360_eta/'
-base_alexey_lx360_B='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/noEP/toroidal_scan/lx360_B/'
-base_alexey_lx360noFLR='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/noEP/toroidal_scan/lx360noFLR/'
-base_alexey_lx540='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/noEP/toroidal_scan/lx540/'
-base_TH10_old='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/toroidal_scan/TH10_underresolved/'
+#base_alexey_lx180='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/noEP/toroidal_scan/lx180/'
+base_alexey_lx360='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/noEP/toroidal_scan/lx360/'
+#base_alexey_lx360_eta='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/noEP/toroidal_scan/lx360_eta/'
+#base_alexey_lx360_B='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/noEP/toroidal_scan/lx360_B/'
+#base_alexey_lx360noFLR='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/noEP/toroidal_scan/lx360noFLR/'
+#base_alexey_lx540='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/noEP/toroidal_scan/lx540/'
+base_TH10_old='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/maxwellian/toroidal_scan/TH10_underresolved/'
+base_TH100='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/ES_TH100_toroidal_scan/'
 base_TH00_old='/media/test-Samsung-SSD/roma/Old/ITG_from_Alexey/Simulations/Alexey-case/lin-spectrum-scan/TH00/'
-rcParams.update({
+
+
+##_____If 1/2 of a page use this:
+"""rcParams.update({
 
     "font.family": "serif",
     "mathtext.fontset": "cm",
@@ -83,19 +87,57 @@ rcParams.update({
 })
 # Final physical size in journal
 fig_width = 3.35   # inches ≈ 85 mm
-fig_height = 2.8
+fig_height = 2.8"""
+#If 1/3 of a page, use this:
+
+rcParams.update(
+    {
+        # Fonts & Math
+        "font.family": "serif",
+        "mathtext.fontset": "cm",
+        "font.size": 7,
+        # Axes & Titles
+        "axes.labelsize": 11,
+        "axes.titlesize": 8,
+        "axes.linewidth": 0.6,
+        # Ticks
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
+        "xtick.direction": "in",
+        "ytick.direction": "in",
+        "xtick.top": True,
+        "ytick.right": True,
+        "xtick.major.size": 2.5,
+        "ytick.major.size": 2.5,
+        "xtick.major.width": 0.5,
+        "ytick.major.width": 0.5,
+        # Legend & Lines
+        "legend.fontsize": 7.0,
+        "legend.frameon": False,
+        "lines.linewidth": 0.8,
+        # Vector Export Settings
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+    }
+)
+
+# Figure dimensions for a single 1/3-width panel
+fig_width = 2.33  # 1/3 of standard 7.0-inch text width
+fig_height = 2.3
 
 fig1, ax1 = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
 n_lx360, gamma_lx360, err_lx360=gamma_toroidal_scan(base_TH00_old,i_s=0, tmin=12000, tmax=60000, nsel_itg_loc='max_all_space', n_boxes=4,min_pts_per_box=8)
 n_lx360_TH10, gamma_lx360_TH10, err_lx360_TH10=gamma_toroidal_scan(base_TH10_old,i_s=0, tmin=12000, tmax=60000, nsel_itg_loc='max_all_space', n_boxes=4,min_pts_per_box=8)
+n_lx360_TH100, gamma_lx360_TH100, err_lx360_TH100=gamma_toroidal_scan(base_TH100,i_s=0, tmin=12000, tmax=60000, nsel_itg_loc='max_all_space', n_boxes=4,min_pts_per_box=8)
 formatter = ScalarFormatter(useMathText=True)
 formatter.set_powerlimits((-3, 3))
 ax1.yaxis.set_major_formatter(formatter)
 
-ax1.errorbar(n_lx360, gamma_lx360, err_lx360, label=r'$\tilde{n}_f=0$',marker='o',capsize=3,markersize=3)
+ax1.errorbar(n_lx360, gamma_lx360, err_lx360, label=r'$\tilde{n}_f=0$',marker='o',capsize=3,markersize=3, color='b')
 
-ax1.errorbar(n_lx360_TH10, gamma_lx360_TH10, err_lx360_TH10, label=r'$\tilde{n}_f=10\%,\,\tilde{T}_f=10$',marker='o',capsize=3,markersize=3)
+ax1.errorbar(n_lx360_TH10, gamma_lx360_TH10, err_lx360_TH10, label=r'$\tilde{n}_f=10\%,\,\tilde{T}_f=10$',marker='o',capsize=3,markersize=3, color='r')
+ax1.errorbar(n_lx360_TH100, gamma_lx360_TH100, err_lx360_TH100, label=r'$\tilde{n}_f=10\%,\,\tilde{T}_f=100$',marker='o',capsize=3,markersize=3, color='g')
 ax1.set_xlabel(r'$n$')
 ax1.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
 rc('xtick')
@@ -111,7 +153,7 @@ ax1.text(
         ha='left',
         color='black'
     )
-#fig1.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/gamma_toroidal_adhoc.pdf')
+#fig1.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/UPD2_1_3_gamma_toroidal_adhoc.pdf')
 
 '''
 def get_spec_adhoc(base_path):

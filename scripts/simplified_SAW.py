@@ -52,13 +52,18 @@ def omega2(path,m1,m2,n, nsel_BAE=True):
     d_norm=array(struct["/equil/scalars/generic/d_norm"])
     Te_speak=array(struct["parameters/electrons/T_speak"])
     ne_speak=array(struct["parameters/electrons/n_speak"])
-    #beta_el=array(struct["/equil/profiles/electrons/beta"])
+    beta_el=array(struct["/equil/profiles/electrons/beta"])
+    beta_D=array(struct["/equil/profiles/D/beta"])
+    beta_T=array(struct["/equil/profiles/T/beta"])
+    beta_Ne=array(struct["/equil/profiles/Ne/beta"])
+    beta_He=array(struct["/equil/profiles/He/beta"])
+    beta_fast=array(struct["/equil/profiles/He_fast/beta"])
     rho_psi=array(struct["/equil/profiles/electrons/psi_prof"])
     s_el=array(struct["equil/profiles/electrons/s_prof"])
     r0_mid=array(struct["equil/scalars/generic/r0_mid"])
     a_mid=array(struct["equil/scalars/generic/a_mid"])
     struct.close()
-    
+    beta_tot=beta_D+beta_T+beta_He+beta_fast+beta_el+beta_Ne
     #____________________constants:____________________
     e=1.6*10**(-19)
     mi=1.67*10**(-27)*index_mass*atomic_mass
@@ -83,13 +88,13 @@ def omega2(path,m1,m2,n, nsel_BAE=True):
 
     omega2p=((k12+k22)+sqrt((k12-k22)**2+4*eps2*k12*k22))/2/(1-eps2)   
     omega2m=((k12+k22)-sqrt((k12-k22)**2+4*eps2*k12*k22))/2/(1-eps2)   
-    beta_el=(2*mu0*e*ne_speak*Te_speak/B0**2)[0]
+    #beta_el=(2*mu0*e*ne_speak*Te_speak/B0**2)[0]
     
     if nsel_BAE==False:
-        beta_el=0
-    omega2p=(1+beta_el)*omega2p
-    omega2m=(1+beta_el)*omega2m
-
+        beta_tot=0*beta_tot
+    omega2p=(1)*omega2p+beta_tot
+    omega2m=(1)*omega2m+beta_tot
+    #print(beta_tot[0])
 
 
     return omega2p, omega2m, q,s
@@ -116,7 +121,7 @@ def SAW_all(path, n=20):
             plot(s, abs(kpar), color='white',linewidth=1/4)
     return
 
-def plot_SAW(path,n_tor=2, nsel_BAE=True):
+def plot_SAW_old(path,n_tor=2, nsel_BAE=True):
     #n_tor =2  # Toroidal mode number
     for m in range(0, 80):
         omega2p, omega2m, q, s = omega2(path_ITER,m, m+1, n_tor, nsel_BAE=nsel_BAE)
@@ -136,6 +141,26 @@ def plot_SAW(path,n_tor=2, nsel_BAE=True):
     plot(s[mask], sqrt(omega2p[mask]), color='w',label=r'$n = $'+str(n_tor))
     return 1
 
+
+def plot_SAW(path, n_tor=2, nsel_BAE=True):
+    for m in range(0, 80):
+        omega2p, omega2m, q, s = omega2(path, m, m+1, n_tor, nsel_BAE=nsel_BAE)
+        
+        q_res = (m + 0.5) / n_tor
+        delta = 0.8 / n_tor
+        
+        mask = (q > q_res - delta) & (q < q_res + delta)
+        
+        # Keep full array dimensions; replace masked-out points with NaN
+        w_m = np.where(mask, np.sqrt(omega2m), np.nan)
+        w_p = np.where(mask, np.sqrt(omega2p), np.nan)
+        
+        # Plot using full 's' array; NaNs naturally split the line segments
+        plot(s, w_m, color='white', linewidth=1, marker='o', markersize=0.5)
+        plot(s, w_p, color='white', linewidth=1, marker='o', markersize=0.5)
+
+    plot([], [], color='w', label=rf'$n = {n_tor}$')
+    return 1
 """ax.grid()
 ax.legend(fontsize=15)
 ax.set_xlabel(r'$s$', fontsize=18)

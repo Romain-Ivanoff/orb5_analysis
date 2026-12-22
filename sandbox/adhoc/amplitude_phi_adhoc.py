@@ -17,22 +17,52 @@ from amplitude_phi import *
 #compilers comparison
 
 figure(figsize=(7, 6))
-path_unst='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/temperature_scan/pitagora/unstable_eta/lin-n20-nH10-TH10/orb5_res.h5'
 
-amplitude_phi_max(path_unst,'unst')
+EM_n20='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/noEP/n20/orb5_res.h5'
+EM_n10_high='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/noEP/n10_dt2_m_real/orb5_res.h5'
+base_path_EM_Max='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/beta01perc_m1800/Maxwellian/'
+ITER_101006='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/no-EP/EM_kinetic/dt20_4species_full/orb5_res.h5'
+iter_kinele='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/no-EP/ES_kinetic/dt20_4species/orb5_res.h5'
+path_EM_sim=base_path_EM_Max+'TH'+str(100)+'/orb5_res.h5'
 
-'''
-ampltude_phi_legend('/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/ES/adiabatic_electrons/const_beta_scan/pitagora/old_compiler/lin-n20-nH10-TH00/orb5_res.h5','old',i_s=120)
-ampltude_phi_legend('/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/adhoc/maxwellian/ES/adiabatic_electrons/temperature_scan/pitagora/lin-n20-nH10-TH10/orb5_res.h5','new',i_s=120)
-ampltude_phi_legend('/media/test-Samsung-SSD/roma/Work/simulations/test/lin-n20-nH10-TH10/orb5_res.h5','test',i_s=120)
-'''
+
+ES_TH10='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/maxwellian/temperature_scan/pitagora/lin-n20-nH10-TH10/orb5_res.h5'
+TH10_EM_Max_beta01p_m1800='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/beta01perc_m1800/Maxwellian/TH10/orb5_res.h5'
+TH10_EM_Max_beta01p_m400='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/beta01perc/Maxwellian/TH10/orb5_res.h5'
+TH10_EM_Max_beta1p_m400='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/beta1perc/Maxwellian/TH10/orb5_res.h5'
+TH10_EM_Max_beta001p_m400='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/Maxwellian/TH10/orb5_res.h5'
+
+n10_real_m='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/noEP/n10_dt2_m_real/orb5_res.h5'
+n10='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/noEP/n10/orb5_res.h5'
+
+"""amplitude_phi_max(ES_TH10,'ES')
+amplitude_phi_max(TH10_EM_Max_beta01p_m1800,'b0.1% m1800')
+amplitude_phi_max(TH10_EM_Max_beta01p_m400,'b0.1% m400')
+amplitude_phi_max(TH10_EM_Max_beta1p_m400,'b1% m400')
+amplitude_phi_max(TH10_EM_Max_beta001p_m400,'b0.01% m400')
+"""
+
+#amplitude_phi_max(n10_real_m,'m1800')
+#amplitude_phi_max(n10,'m400')
+
+
 
 grid()
 legend(fontsize=14)
+
 #xlim(-0.5, 10)
 #ylim(7*10**(-10),4.6*10**(-7))
 tight_layout()
-#savefig('../ITER/Pictures/phi_time_s_0.47_nH00_ITER.pdf')
+#savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/adhoc/maxwellian/potential/EM_potential_beta_comp.pdf')
+
+
+phi_space_plot(TH10_EM_Max_beta01p_m1800, i_t=-1, smin=None, smax=None)
+phi_space_plot(TH10_EM_Max_beta01p_m400, i_t=-1, smin=None, smax=None)
+phi_space_plot(TH10_EM_Max_beta1p_m400, i_t=-1, smin=None, smax=None)
+phi_space_plot(TH10_EM_Max_beta001p_m400, i_t=-1, smin=None, smax=None)
+phi_space_plot(ES_TH10, i_t=-1, smin=None, smax=None)
+
+
 
 
 '''

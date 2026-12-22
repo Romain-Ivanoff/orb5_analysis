@@ -4,6 +4,8 @@ import matplotlib.pyplot as plt
 import h5py
 from scipy.interpolate import RegularGridInterpolator
 from matplotlib.ticker import ScalarFormatter
+from matplotlib.colors import TwoSlopeNorm
+from matplotlib.colors import Normalize, TwoSlopeNorm
 
 ION_SPECIES = {
     "D": {"mass": 2, "charge": 1, "fullname": "Deuterium"},
@@ -245,7 +247,7 @@ def calculate_magnetic_diagnostic(data_path=None, regime='const_E', muB0=1, E0=2
 
 
 
-def plot_magnetic_diagnostic(data, muB0=1.0, E0=2e6, heatmap_data=None, save_plot=True):
+def plot_magnetic_diagnostic(data, muB0=1.0, E0=2e6, heatmap_data=None, contour_data=None, save_plot=True):
     """
     Render and save diagnostic graphics for the Constants of Motion (CoM) space.
     Supports optional base layer heatmaps (pcolormesh) underneath boundary curves.
@@ -276,7 +278,22 @@ def plot_magnetic_diagnostic(data, muB0=1.0, E0=2e6, heatmap_data=None, save_plo
         hy = np.asarray(heatmap_data.get("y"))
         hz = np.asarray(heatmap_data.get("z"))
         cmap = heatmap_data.get("cmap", "seismic")
-        
+
+        vmin=hz.min()
+        vmax=hz.max()
+        max_val = np.max(np.abs(hz))
+
+        # Set symmetric bounds around zero
+        norm = Normalize(vmin=-max_val, vmax=max_val)
+
+        """if vmin < 0 < vmax:
+            # Data crosses zero -> use TwoSlopeNorm
+            norm = TwoSlopeNorm(vcenter=0, vmin=vmin, vmax=vmax)
+        else:
+            # Data is purely positive or purely negative -> use standard Normalize
+            norm = Normalize(vmin=vmin, vmax=vmax)"""
+
+
         # Apply scientific formatting to the distribution scales
         formatter = ScalarFormatter(useMathText=True)
         formatter.set_powerlimits((-3, 3))
@@ -285,11 +302,27 @@ def plot_magnetic_diagnostic(data, muB0=1.0, E0=2e6, heatmap_data=None, save_plo
         # Automatically use scatter for 1D particle arrays or pcolormesh for 2D grids
         # Change line 286 in plot_magnetic_diagnostic to:
         if hz.ndim == 1:
-            heatmap = ax1.scatter(hx, hy, c=hz, cmap=cmap, s=15, edgecolors='none', rasterized=True)
+            heatmap = ax1.scatter(hx, hy, c=hz, cmap=cmap, s=15, edgecolors='none', norm=norm, rasterized=True)
         else:
-            heatmap = ax1.pcolormesh(hx, hy, hz, shading='nearest', cmap=cmap, rasterized=True)
+            heatmap = ax1.pcolormesh(hx, hy, hz, shading='nearest', cmap=cmap,norm=norm, rasterized=True)
         if heatmap_data.get("colorbar", True):
             fig1.colorbar(heatmap, ax=ax1, label=heatmap_data.get("cbar_label", ""))
+    if contour_data is not None:
+        ax = plt.gca()
+        for item in contour_data:
+            ax.contour(
+                item["X"], item["Y"], item["Z"], 
+                levels=[0], 
+                colors=[item["color"]], 
+                linewidths=1, 
+                zorder=10
+            )
+            # Add a legend entry
+            ax.plot([], [], color=item["color"], linewidth=1, label=item["label"])
+        
+        handles, labels = ax.get_legend_handles_labels()
+        if handles:
+            ax.legend(handles, labels, loc='upper right', framealpha=0.9)
 
     if regime == 'const_E':
         mu_max, mu_min = data["mu_max"], data["mu_min"]
@@ -337,7 +370,7 @@ def plot_magnetic_diagnostic(data, muB0=1.0, E0=2e6, heatmap_data=None, save_plo
         ax1.plot(P_phi_ban_0, E_ban_0, color='gray')
         ax1.plot(P_phi_ban_pi, E_ban_pi, color='gray')
 
-        ax1.set_ylim(0.8 * np.nanmin(E_ban_0), 1.5 * np.nanmax(E_ban_pi))
+        ax1.set_ylim(0.8 * np.nanmin(E_ban_0), 2.1 * np.nanmax(E_ban_pi))
         ax1.set_xlabel(r'$P_\phi/q\Psi_m$', fontsize=16)
         ax1.set_ylabel(r"$E/\mu B_0$", fontsize=16)
         filename = f'CoM_muB0_{get_smart_string(muB0)}_{species}.pdf'
@@ -353,10 +386,11 @@ def plot_magnetic_diagnostic(data, muB0=1.0, E0=2e6, heatmap_data=None, save_plo
             hz = np.nan_to_num(hz, nan=0.0, posinf=0.0, neginf=0.0)
     else:
         ax1.grid(True, alpha=0.3)
-    ax1.legend(loc='best')
+    ax1.legend(loc='upper left')
     
     plt.tick_transform = [ax1.tick_params(axis='both', labelsize=16)]
     #fig1.tight_layout()
+    fig1.canvas.draw()
     if save_plot:
         # bbox_inches='tight' guarantees text/legends aren't cropped out
         fig1.savefig(filename, dpi=200)

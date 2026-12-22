@@ -14,7 +14,7 @@ import sys
 sys.path.append('/media/test-Samsung-SSD/roma/Work/orb5_analysis/scripts/')
 from temp_convertion import temperature_fin
 from gamma import *
-rcParams.update({
+"""rcParams.update({
 
     "font.family": "serif",
     "mathtext.fontset": "cm",
@@ -38,17 +38,54 @@ rcParams.update({
 })
 # Final physical size in journal
 fig_width = 3.35   # inches ≈ 85 mm
-fig_height = 2.8
+fig_height = 2.8"""
+
+rcParams.update(
+    {
+        # Fonts & Math
+        "font.family": "serif",
+        "mathtext.fontset": "cm",
+        "font.size": 7,
+        # Axes & Titles
+        "axes.labelsize": 11,
+        "axes.titlesize": 8,
+        "axes.linewidth": 0.6,
+        # Ticks
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
+        "xtick.direction": "in",
+        "ytick.direction": "in",
+        "xtick.top": True,
+        "ytick.right": True,
+        "xtick.major.size": 2.5,
+        "ytick.major.size": 2.5,
+        "xtick.major.width": 0.5,
+        "ytick.major.width": 0.5,
+        # Legend & Lines
+        "legend.fontsize": 6.5,
+        "legend.frameon": False,
+        "lines.linewidth": 0.8,
+        # Vector Export Settings
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+    }
+)
+
+# Figure dimensions for a single 1/3-width panel
+fig_width = 2.33  # 1/3 of standard 7.0-inch text width
+fig_height = 2.3
 
 fig, ax = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
-path_ES_EP_adele='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/maxwellian-EP/T_prof/ES/nH01_dt20/orb5_res.h5'
-path_ES_noEP_adele='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/no-EP/ES_adiabatic/dt20_4species/orb5_res.h5'
-path_ES_noEP_kinele='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/no-EP/ES_kinetic/dt20_4species/orb5_res.h5'
+path_ES_EP_adele='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/maxwellian-EP/T_prof/ES/nH01_dt20/orb5_res.h5'
+path_ES_noEP_adele='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/no-EP/ES_adiabatic/dt20_4species/orb5_res.h5'
+path_ES_noEP_kinele='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/no-EP/ES_kinetic/dt20_4species/orb5_res.h5'
 
-path_EM_noEP='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/no-EP/EM_kinetic/dt10_4species/orb5_res.h5'
-path_EM_EP='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/maxwellian-EP/T_prof/EM/nH01_dt20/orb5_res.h5'
-path_SD_test_1='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/slowingdown-EP/test/ES_dt30_nH01/orb5_res.h5'
+path_EM_EP_10perc='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/slowingdown-EP/EM_dt20_nH10/orb5_res.h5'
+
+path_EM_noEP='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/no-EP/EM_kinetic/dt10_4species/orb5_res.h5'
+path_EM_EP='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/maxwellian-EP/T_prof/EM/nH01_dt20/orb5_res.h5'
+path_SD_test_1='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/slowingdown-EP/ES_dt30_nH01/orb5_res.h5'
 
 tmin=30000
 tmax=200000
@@ -57,7 +94,14 @@ tmax_EM=100000
 i_s_ITG1=100
 i_s_ITG2=46
 i_s_TEM=297
-nsel_itg_loc='s'
+nsel_itg_loc='loc_s'
+
+
+#NEW SIMS WITH EM 10perc EP
+
+slopes, stderrs = gamma_box_slopes(path_EM_EP_10perc,119, 10000, 50000,nsel_itg_loc)
+gamma_ITG_EM_EP_10,err_ITG_EM_EP_10=slopes, stderrs
+print(gamma_ITG_EM_EP_10,err_ITG_EM_EP_10)
 #noEP:
 slopes, stderrs = gamma_box_slopes(path_ES_noEP_adele,i_s_ITG1, tmin, tmax,nsel_itg_loc)
 gamma_ITG_ES_adele_noEP,err_ITG_ES_adele_noEP=slopes, stderrs
@@ -129,21 +173,27 @@ ax.errorbar(1,gamma_ITG_ES_adele_EP,err_ITG_ES_adele_EP, marker='s',capsize=3,ma
 ax.errorbar(1,gamma_ITG_EM_EP,err_ITG_EM_EP, marker='s',mfc ='w',capsize=3,markersize=3, label=r'$\tilde{n}_f=1\%,\,EM,\, Maxwellian$')
 ax.errorbar(1,gamma_ITG_ES_EP_SD1,err_ITG_ES_EP_SD1, marker='s',capsize=3,markersize=3, label=r'$\tilde{n}_f=1\%, \,ES,\, SD$')
 
+
+#ax.errorbar(1,gamma_ITG_EM_EP_10,err_ITG_EM_EP_10, marker='s',capsize=3,markersize=3, label=r'$\tilde{n}_f=10\%, \,EM,\, SD$')
+
 #print((gamma_ITG_ES_adele_noEP-gamma_ITG_ES_adele_EP)/gamma_ITG_ES_adele_noEP)
 #print((gamma_ITG_EM_noEP-gamma_ITG_EM_EP)/gamma_ITG_EM_noEP)
 ax.axhline(y=gamma_ITG_ES_adele_noEP, xmin=0, xmax=1, ls='--')
 ax.axhline(y=gamma_ITG_EM_noEP, xmin=0, xmax=1, ls='--', color='orange')
+
+ax.axhline(y=gamma_ITG_EM_EP_10, xmin=0, xmax=1, ls='--', color='k', label=r'$\tilde{n}_f=10\%, \,EM,\, SD$')
+ax.set_ylim(0.000019, 0.000033)
 #ax.grid()
 ax.legend(loc='center')
 ax.set_xlabel(r'$\tilde{n}_f, \%$')
-ax.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
+#ax.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
 rc('xtick')
 rc('ytick')
 
 ax.text(
         0.03,
         0.96,
-        'b)',
+        'c)',
         transform=ax.transAxes,
         fontsize=8,
         va='top',
@@ -153,7 +203,7 @@ ax.text(
 
 #savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/ITER/slowingdown/growthrate/ITER_gamma_ITG_kin.pdf')
 #savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/ITER/slowingdown/growthrate/ITER_gamma_ITG_kin.png', dpi=300, bbox_inches='tight')
-#fig.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/ITER_gamma_ITG_kin.pdf')
+#fig.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/UPD3_ITER_gamma_ITG_kin.pdf')
 
 
 #TH scan from old sims:
@@ -193,8 +243,8 @@ yerr_nf10 = [
     0.023/100000,
 ]
 
-ax2.errorbar(x_nf1,y_nf1,yerr_nf1,marker='o',capsize=3,markersize=3, label=r'$\tilde{n}_f=1\%$')
-ax2.errorbar(x_nf1,y_nf10,yerr_nf10,marker='o',capsize=3,markersize=3, label=r'$\tilde{n}_f=10\%$')
+ax2.errorbar(x_nf1,y_nf1,yerr_nf1,marker='o',capsize=3,markersize=3, label=r'$\tilde{n}_f=1\%$', color='blue')
+ax2.errorbar(x_nf1,y_nf10,yerr_nf10,marker='o',capsize=3,markersize=3, label=r'$\tilde{n}_f=10\%$', color='r')
 ax2.legend()
 ax2.set_xlabel(r'$T_f/T_i$')
 ax2.set_ylabel(r"$\gamma\cdot\Omega_{ci}^{-1}$")
@@ -211,7 +261,7 @@ ax2.text(
         ha='left',
         color='black'
     )
-#fig2.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/ITER-gamma-TH.pdf')
+#fig2.savefig('/media/test-Samsung-SSD/roma/Work/Pictures/Latex_publication/UPD_ITER-gamma-TH.pdf')
 
 '''
 #WEAK ITG___________________________________________________________________

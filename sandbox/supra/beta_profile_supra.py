@@ -10,19 +10,22 @@ from matplotlib.ticker import ScalarFormatter
 import os
 import re
 import sys
-path_3201='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/simplified_equil/noEP/toroidal_scan/high_n/n170_dt10_ntot7/orb5_res.h5'
+path_3201='/media/test-Samsung-SSD/roma/Work/simulations/supra/simplified_equil/noEP/toroidal_scan/high_n/n170_dt10_ntot7/orb5_res.h5'
 
-path_EM_noEP='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/no-EP/EM_kinetic/dt20_4species/orb5_res.h5'
+path_EM_noEP='/media/test-Samsung-SSD/roma/Work/simulations/ITER/no-EP/EM_kinetic/dt20_4species/orb5_res.h5'
 
-m400_n60_dt1_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/convergence_test/m400/n60_smin03_smax09_ntot6e7_ns512_dt1/orb5_res.h5'
-path_2761='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_ES/toroidal_scan/n120/orb5_res.h5'
-n40_EM='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/toroidal_scan/n40/orb5_res.h5'
-n80_EM='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/toroidal_scan/n80/orb5_res.h5'
-n100_EM='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/toroidal_scan/n100/orb5_res.h5'
-n20_EM='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/supra/2761_case/4_species_EM/toroidal_scan/n20/orb5_res.h5'
+m400_n60_dt1_ntot7='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/convergence_test/m400/n60_smin03_smax09_ntot6e7_ns512_dt1/orb5_res.h5'
+path_2761='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_ES/toroidal_scan/n120/orb5_res.h5'
+n40_EM='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n40/orb5_res.h5'
+n80_EM='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n80/orb5_res.h5'
+n100_EM='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n100/orb5_res.h5'
+n20_EM='/media/test-Samsung-SSD/roma/Work/simulations/supra/2761_case/4_species_EM/toroidal_scan/n20/orb5_res.h5'
+ITER_101006='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/no-EP/EM_kinetic/dt10_4species_short/orb5_res.h5'
+path_adhoc='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/paper_sims/adhoc/EM/noEP/n10_dt2_m_real/orb5_res.h5'
 
 #path=path_EM_noEP
 path=n40_EM
+#path=ITER_101006
 struct=File(path,'r')
 
 beta_gen=array(struct["equil/profiles/generic/beta"])
@@ -40,7 +43,9 @@ beta_el_2=array(struct["equil/profiles/electrons/beta"])
 s_el_2=array(struct["equil/profiles/electrons/s_prof"])
 struct.close()
 
-
+#print(beta_el_1[0])
+a=22
+print(s_el_1[a],beta_el_1[a])
 fig,ax=subplots(figsize=(7,6))
 formatter = ScalarFormatter(useMathText=True)
 formatter.set_powerlimits((-2, 2))

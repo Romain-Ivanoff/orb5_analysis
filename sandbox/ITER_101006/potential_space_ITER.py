@@ -42,7 +42,7 @@ fig, ax = subplots(figsize=(fig_width, fig_height), constrained_layout=True)
 
 path_TH00='ITER/Relevant/TH00-dt50/orb5_res.h5'
 path_TH100_nH01='ITER/Relevant/nH10/TH100-dt50/orb5_res.h5'
-path_TH00='/media/test-Samsung-SSD/roma/Work/simulations/lin_ITG_EP/ITER/no-EP/ES_adiabatic/dt50_2species/orb5_res.h5'
+path_TH00='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/no-EP/ES_adiabatic/dt50_2species/orb5_res.h5'
 path=path_TH00
 r_sc, z_sc=shape_extraction(path)
 phi_sc, phi_t,phi_s,phi_theta=phi_extraction(path)

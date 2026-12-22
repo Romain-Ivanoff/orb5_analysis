@@ -13,6 +13,7 @@ import re
 sys.path.append('/media/test-Samsung-SSD/roma/Work/orb5_analysis/scripts/')
 from temp_convertion import *
 from ITG_peakfinder import *
+from gamma import main_mode
 
 def phi_extraction(path):
     if path[0:6]=='/media':
@@ -72,34 +73,151 @@ def omega(path, i_s, tmin, tmax, nsel_itg_loc='loc_s'):
     #plot(peaks)
     return omega_val
 
-def omega_fft(path, i_s, tmin, tmax):
+
+def omega_fft_inconsistent(path, i_s, tmin, tmax, nsel_itg_loc='loc_s'):
     phi_sc, phi_t,phi_s,phi_theta=phi_extraction(path)
-    if i_s==0:
-        i_s=ITG_peak_finder(path, tmin=tmin,tmax=tmax)
-        print('max ITG: i_s, s=', i_s,phi_s[i_s])
+
+    if nsel_itg_loc == 'max_mode':
+            phi_t, phi_signal = main_mode(path)
+    else:
+        phi_sc, phi_t, phi_s, phi_theta = phi_extraction(path)
+    
+        if nsel_itg_loc == 'max_s':
+            i_s = ITG_peak_finder(path, tmin, tmax)
+            # Vectorized max across poloidal direction at radial index i_s
+            phi_signal = np.max(phi_sc[:, :, i_s], axis=1)
+    
+        elif nsel_itg_loc == 'max_all_space':
+            # Vectorized max across both spatial dimensions (poloidal & radial)
+            phi_signal = np.max(phi_sc, axis=(1, 2))
+        elif nsel_itg_loc == 'loc_s':
+            phi_signal = np.max(phi_sc[:, :, i_s], axis=1)
+    
+    """dt = phi_t[1]-phi_t[0]             # time step (adjust to your data)
+
+    tmin = tmin if tmin is not None else phi_t[0]
+    tmax = tmax if tmax is not None else phi_t[-1]
+    mask = (phi_t >= tmin) & (phi_t <= tmax)
+
+    phi_t = phi_t[mask]
+    phi_signal = phi_signal[mask]
 
     
-    dt = phi_t[1]-phi_t[0]             # time step (adjust to your data)
-    i_tmin = np.argmin(np.abs(phi_t - tmin))
-    i_tmax = np.argmin(np.abs(phi_t - tmax))
-    # Extract the data at the desired radius
-    phi_at_r= phi_sc[:, :, i_s]   # shape (Nt, Ntheta)
-    phi_sc=phi_sc[i_tmin:i_tmax]
-    # Average over theta, or pick a specific theta depending on what you want
-    phi_time_series = np.mean(phi_sc[:, :, i_s], axis=1)   # shape (Nt,)
-    #phi_time_series=phi_sc[:, 0, radial_index]
-    # Fourier Transform in time
-    freqs = np.fft.fftfreq(phi_time_series.size, d=dt)
-    fft_vals = np.fft.fft(phi_time_series)
+    freqs = np.fft.fftfreq(phi_signal.size, d=dt)
+    fft_vals = np.fft.fft(phi_signal)
 
     # Only keep positive frequencies
     pos_mask = freqs > 0
     freqs = freqs[pos_mask]
     fft_vals = np.abs(fft_vals[pos_mask])
 
-    omega=freqs[np.argmax(fft_vals)]*2*pi
+    #omega=freqs[np.argmax(fft_vals)]*2*pi
+    return freqs*2*pi, fft_vals"""
+    # 1. Apply time mask first
+    tmin = tmin if tmin is not None else phi_t[0]
+    tmax = tmax if tmax is not None else phi_t[-1]
+    mask = (phi_t >= tmin) & (phi_t <= tmax)
+    
+    phi_t_sub = phi_t[mask]
+    phi_signal_sub = phi_signal[mask]
+    
+    N = phi_signal_sub.size
+    if N < 2:
+        raise ValueError("Selected time range contains fewer than 2 points for FFT.")
+    
+    # 2. Compute dt from the sliced time array
+    dt = np.mean(np.diff(phi_t_sub))  # handles minor numerical jitter safely
+    
+    # 3. FFT Computation
+    freqs = np.fft.fftfreq(N, d=dt)
+    fft_vals = np.fft.fft(phi_signal_sub)
+    
+    # 4. Single-sided spectrum (positive frequencies)
+    pos_mask = freqs >= 0  # Include 0 if you want DC offset, or > 0 for AC only
+    freqs = freqs[pos_mask]
+    
+    # Normalize by N and scale non-DC components by 2 for real signals
+    fft_abs = np.abs(fft_vals[pos_mask]) / N
+    fft_abs[1:] = 2.0 * fft_abs[1:]  # Scale non-zero frequencies
+    
+    # Return angular frequency omega = 2*pi*f and normalized FFT amplitudes
+    omega = freqs * 2 * np.pi
+    return omega, fft_abs
 
-    return freqs*2*pi, fft_vals
+def omega_fft(path, i_s, tmin, tmax, nsel_itg_loc='loc_s', phi_data=None):
+    if phi_data is not None:
+        phi_sc, phi_t, phi_s, phi_theta = phi_data
+    else:
+        phi_sc, phi_t, phi_s, phi_theta = phi_extraction(path)
+    i_tmin = np.argmin(np.abs(phi_t - tmin))
+    i_tmax = np.argmin(np.abs(phi_t - tmax))
+    # Extract the data at the desired radius
+    phi_sc = phi_sc[i_tmin:i_tmax]
+    if nsel_itg_loc == 'max_mode':
+        phi_t, phi_signal = main_mode(path)
+    else:
+        if nsel_itg_loc == 'max_s':
+            i_s = ITG_peak_finder(path, tmin, tmax)
+            phi_signal = phi_sc[:, 0, i_s]
+        elif nsel_itg_loc == 'max_all_space':
+            phi_signal = np.max(phi_sc, axis=(1, 2))
+        elif nsel_itg_loc == 'loc_s':
+            phi_signal = phi_sc[:, 0, i_s]
+
+    dt = phi_t[1] - phi_t[0]            
+    # Fourier Transform in time
+    freqs = np.fft.fftfreq(phi_signal.size, d=dt)
+    fft_vals = np.fft.fft(phi_signal - np.mean(phi_signal))
+    # Only keep positive frequencies
+    pos_mask = freqs > 0
+    freqs = freqs[pos_mask]
+    fft_vals = np.abs(fft_vals[pos_mask])
+
+    omega = freqs[np.argmax(fft_vals)] * 2 * pi
+
+    return freqs * 2 * pi, fft_vals
+
+def omega_fft_max(path, i_s, tmin, tmax, nsel_itg_loc='loc_s'):
+    phi_sc, phi_t,phi_s,phi_theta=phi_extraction(path)
+
+    if nsel_itg_loc == 'max_mode':
+            phi_t, phi_signal = main_mode(path)
+    else:
+        phi_sc, phi_t, phi_s, phi_theta = phi_extraction(path)
+    
+        if nsel_itg_loc == 'max_s':
+            i_s = ITG_peak_finder(path, tmin, tmax)
+            # Vectorized max across poloidal direction at radial index i_s
+            phi_signal = phi_sc[:, 0, i_s]
+    
+        elif nsel_itg_loc == 'max_all_space':
+            # Vectorized max across both spatial dimensions (poloidal & radial)
+            phi_signal = np.max(phi_sc, axis=(1, 2))
+        elif nsel_itg_loc == 'loc_s':
+            phi_signal = phi_sc[:, 0, i_s]
+    
+    dt = phi_t[1]-phi_t[0]             # time step (adjust to your data)
+
+    tmin = tmin if tmin is not None else phi_t[0]
+    tmax = tmax if tmax is not None else phi_t[-1]
+    mask = (phi_t >= tmin) & (phi_t <= tmax)
+
+    phi_t = phi_t[mask]
+    phi_signal = (phi_signal[mask])
+
+    
+    freqs = np.fft.fftfreq(phi_signal.size, d=dt)
+    fft_vals = np.fft.fft(phi_signal)
+
+    # Only keep positive frequencies
+    pos_mask = freqs > 0
+    freqs = freqs[pos_mask]
+    fft_vals = np.abs(fft_vals[pos_mask])
+
+    #omega=freqs[np.argmax(fft_vals)]*2*pi
+    #return freqs*2*pi, fft_vals
+    omega_peak=2*np.pi*freqs[np.where(fft_vals==max(fft_vals))[0].item()]
+    return omega_peak
 
 def omega_plot(path, i_s):
     phi_sc, phi_t,phi_s,phi_theta=phi_extraction(path)
@@ -222,7 +340,6 @@ def get_ion_name_auto(path):
     # If the loop finishes without returning, no known species was found
     raise KeyError("Could not find any known species in the '/parameters/' group.")
 
-
 def mass_density(path):
     """
     Calculates the total plasma mass density profile from an H5 file by 
@@ -232,9 +349,7 @@ def mass_density(path):
 
     # Open the HDF5 file
     with File(path, 'r') as struct:
-        d_norm = np.array(struct["/equil/scalars/generic/d_norm"])
-        dens_norm = 10**(-20)
-        
+    
         # 1. Get all available species under equil/profiles
         profiles_group = struct["equil/profiles"]
         species_list = list(profiles_group.keys())
@@ -268,26 +383,26 @@ def mass_density(path):
             if species in ['generic', 'electrons']:
                 print(f"Skipping '{species}' profile...")
                 continue
-                
+            
             # Define paths for density profile and parameters
-            n_pic_path = f"equil/profiles/{species}/n_pic"
+            n_speak_path = f"parameters/{species}/n_speak"
             atomic_mass_path = f"parameters/{species}/atomic_mass_number"
             mass_path = f"parameters/{species}/mass"
             
             # Check if the expected density profile exists for this species
-            if n_pic_path not in struct:
-                print(f"Warning: No density profile (n_pic) found for '{species}'. Skipping.")
+            if n_speak_path not in struct:
+                print(f"Warning: No density profile (n_speak) found for '{species}'. Skipping.")
                 continue
                 
             # Extract the number density profile
-            n_pic = np.array(struct[n_pic_path]) / dens_norm
+            n_speak = np.array(struct[n_speak_path])
             
             # Extract mass parameters dynamically using the species name
             try:
                 atomic_mass = np.array(struct[atomic_mass_path])[0]
                 index_mass = np.array(struct[mass_path])[0]
                 
-                print(f"Processing '{species}': Atomic Mass No = {atomic_mass}, Mass Parameter = {index_mass}, Actual mass ={index_mass * mass_of_first_specie} Density on axis = {n_pic[0]}")
+                print(f"Processing '{species}': Atomic Mass No = {atomic_mass}, Mass Parameter = {index_mass}, Actual mass ={index_mass * mass_of_first_specie} Density on axis = {n_speak[0]}")
             except KeyError as e:
                 print(f"Warning: Could not find mass parameters for '{species}'. Error: {e}. Skipping.")
                 continue
@@ -295,11 +410,12 @@ def mass_density(path):
             # 3. Compute contribution to the total mass density
             # Physical mass = current index_mass * mass of the first species
             physical_mass = index_mass * mass_of_first_specie
-            species_mass_density = n_pic * physical_mass
+            
+            species_mass_density = n_speak * physical_mass
             
             if total_mass_density is None:
                 # Initialize the array with the same shape as the profiles
-                total_mass_density = np.zeros_like(n_pic, dtype=float)
+                total_mass_density = np.zeros_like(n_speak, dtype=float)
                 
             total_mass_density += species_mass_density
 
@@ -331,23 +447,24 @@ def omega_renormalization(path, convention='sound'):
     Omega_ci=e*B0/mi
     #rho_m=5.502767624972403*10**19*3.340000094850832*10**(-27)
     omega_a=B0/R0/sqrt(mu0*rho_m)
+    print("mass density=", rho_m)
     if convention=='sound':
         factor=e*B0*R0/sqrt(Te_speak*mi)
     elif convention=='alfven':
         factor=Omega_ci/omega_a
-        print('omega_a in kHz, Va/R0 =', omega_a/1000*2*np.pi)
+        print('omega_a in kHz, Va/R0 =', omega_a/1000/(2*np.pi))
     return factor
 
-def omega_scan(base_path,i_s=140, nsel_max_itg=False, tmin=10000, tmax=30000, nl_slowingdown=False):
+def omega_scan(base_path,i_s=140, nsel_itg_loc='loc_s', tmin=10000, tmax=30000, nl_slowingdown=False, nsel_mode='peak'):
     arr=process_temperature_folders(base_path)
     omega_scan=np.zeros(len(arr))
     TH=np.zeros(len(arr))
     it=0
     for temps in arr:
-        if nsel_max_itg==True:
-            i_s=ITG_peak_finder(arr[temps]+'/orb5_res.h5', tmin=tmin,tmax=tmax)
-            #print(i_s, temps)
-        omega_scan[it] = omega(arr[temps]+'/orb5_res.h5',i_s,tmin,tmax)
+        if nsel_mode =='peak':
+            omega_scan[it] = omega(path=arr[temps]+'/orb5_res.h5',i_s=i_s,tmin=tmin,tmax=tmax, nsel_itg_loc=nsel_itg_loc)
+        elif nsel_mode =='fft':
+            omega_scan[it] = omega_fft_max(path=arr[temps]+'/orb5_res.h5',i_s=i_s,tmin=tmin,tmax=tmax, nsel_itg_loc=nsel_itg_loc)
         TH[it]=temps
         it+=1
         #print(ITG_peak_finder(arr[temps]+'/orb5_res.h5'))###TO CORRECT
@@ -358,13 +475,16 @@ def omega_scan(base_path,i_s=140, nsel_max_itg=False, tmin=10000, tmax=30000, nl
 
     return TH, omega_scan
 
-def omega_toroidal_scan(base_path, i_s, tmin, tmax, nsel_sound_units=False, nsel_itg_loc='loc_s'):
+def omega_toroidal_scan(base_path, i_s, tmin, tmax, nsel_sound_units=False, nsel_itg_loc='loc_s', nsel_mode='peak'):
     arr=process_toroidal_n_folders(base_path)
     omega_scan=np.zeros(len(arr))
     n_arr=np.zeros(len(arr))
     it=0
     for ns in arr:
-        omega_scan[it] = omega(path=arr[ns]+'/orb5_res.h5',i_s=i_s, tmin=tmin, tmax=tmax, nsel_itg_loc=nsel_itg_loc)
+        if nsel_mode =='peak':
+            omega_scan[it] = omega(path=arr[ns]+'/orb5_res.h5',i_s=i_s, tmin=tmin, tmax=tmax, nsel_itg_loc=nsel_itg_loc)
+        elif nsel_mode =='fft':
+            omega_scan[it] = omega_fft_max(path=arr[ns]+'/orb5_res.h5',i_s=i_s,tmin=tmin,tmax=tmax, nsel_itg_loc=nsel_itg_loc)
         n_arr[it]=ns
         it+=1
     

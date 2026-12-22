@@ -34,6 +34,42 @@ def phi_extraction(path):
     struct.close()
     return phi_sc, phi_t,phi_s,phi_theta
 
+def phi_3d_extraction(path):
+    if path[0:6]=='/media':
+        path=path
+    else:
+        path='/media/test-Samsung-SSD/roma/Work/simulations/'+path
+    struct=File(path,'r')
+    phi_3d=array(struct["/data/var3d/generic/pot3d/data"])
+    time=array(struct["/data/var3d/generic/pot3d/time"])
+    m=array(struct["/data/var3d/generic/pot3d/coord1"])
+    mmin=array(struct["/data/var3d/generic/pot3d/mmin"])
+    s=array(struct["/data/var3d/generic/pot3d/coord2"])
+    n=array(struct["/data/var3d/generic/pot3d/coord3"])
+    struct.close()
+    return phi_3d, time,m,s,n,mmin
+
+def main_mode(path):
+    phi_3d, time,m,s,n,mmin=phi_3d_extraction(path)
+    phi_complex = phi_3d['real'] + 1j * phi_3d['imaginary']
+    phi_max = np.max(np.abs(phi_complex), axis=2)
+    o_pos=int((len(m)/2))
+    phi_main=phi_max[:,0,o_pos]
+    #fig, ax = subplots(figsize=(8, 6))
+    #ax.semilogy(time,phi_main, marker=".", markersize=0.5)
+    return time,phi_main
+
+def all_modes_plot(path):
+    phi_3d, time,m,s,n,mmin=phi_3d_extraction(path)
+    phi_complex = phi_3d['real'] + 1j * phi_3d['imaginary']
+    phi_max = np.max(np.abs(phi_complex), axis=2)
+    fig, ax = subplots(figsize=(8, 6))
+    for i in range (len(m)):
+        label=str(m[i])
+        ax.semilogy(time,phi_max[:,0,i], label=label, marker='.')
+    ax.legend()
+    return
+
 def fit_slope_logA(t, phi, tmin=None, tmax=None):
     """
     Fit log(A_t) = gamma * t + intercept.
@@ -123,24 +159,30 @@ def process_toroidal_n_folders(base_path, target_ns=None):
     return results
 
 def gamma_box_slopes(path,i_s=0, tmin=None, tmax=None, nsel_itg_loc='max_all_space', n_boxes=4, min_pts_per_box=8):
-    phi_sc, phi_t,phi_s,phi_theta=phi_extraction(path)
-    phi_max_pol_s=np.zeros(len(phi_t))
-    phi_max=np.zeros(len(phi_t))
-    if nsel_itg_loc == 'max_s':
-        i_s=ITG_peak_finder(path,tmin, tmax)
-    for i_t in range(len(phi_t)):
-        phi_max_pol_s[i_t]=np.max(phi_sc[i_t,:,i_s])
-        phi_max[i_t]=np.max(phi_sc[i_t])
-    #######
-    #print(ITG_peak_finder(path,tmin, tmax, 0, 130)) 
-    #######
+    
+    if nsel_itg_loc == 'max_mode':
+        phi_t, phi_signal = main_mode(path)
+    else:
+        phi_sc, phi_t, phi_s, phi_theta = phi_extraction(path)
+
+        if nsel_itg_loc == 'max_s':
+            i_s = ITG_peak_finder(path, tmin, tmax)
+            # Vectorized max across poloidal direction at radial index i_s
+            phi_signal = np.max(phi_sc[:, :, i_s], axis=1)
+
+        elif nsel_itg_loc == 'max_all_space':
+            # Vectorized max across both spatial dimensions (poloidal & radial)
+            phi_signal = np.max(phi_sc, axis=(1, 2))
+        elif nsel_itg_loc == 'loc_s':
+            phi_signal = np.max(phi_sc[:, :, i_s], axis=1)
+
+    tmin = tmin if tmin is not None else phi_t[0]
+    tmax = tmax if tmax is not None else phi_t[-1]
+    # Masking and extraction
     mask = (phi_t >= tmin) & (phi_t <= tmax)
     tt = phi_t[mask]
-    y = np.log(phi_max_pol_s[mask])
     N = len(tt)
-    if nsel_itg_loc == 'max_all_space':
-        y = np.log(phi_max[mask])
-    # adjust number of boxes if data too short
+    y = np.log(phi_signal[mask])
     if N < n_boxes * min_pts_per_box:
         n_boxes = max([1, N // min_pts_per_box])
     if n_boxes == 0:

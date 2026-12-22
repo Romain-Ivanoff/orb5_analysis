@@ -27,6 +27,7 @@ m400_dt2_ntot7_s03_08='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_5
 m400_dt2_ntot8_s03_08='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_53299_4/noEP/EM/mh400/n100_dt2_ntot8_s03_08/orb5_res.h5'
 m400_dt5_ntot7_s03_08='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_53299_4/noEP/EM/mh400/n100_dt5_ntot7_s03_08/orb5_res.h5'
 m400_dt10_ntot7_s03_08='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_53299_4/noEP/EM/mh400/n100_dt10_ntot7_s03_08/orb5_res.h5'
+path_nf10_PFPO='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_101006/slowingdown-EP/test/nf10/orb5_res.h5'
 
 
 '''n40='/media/test-Samsung-SSD/roma/Work/simulations/ITER/ITER_53299_4/noEP/ES_adele/toroidal_scan/n40/orb5_res.h5'
@@ -115,11 +116,13 @@ for path in path_n:
     #print(i_s_ITG)
     label = path_n_names[i]
     #ampltude_phi_legend(path, label, i_s_ITG, rgba_colors[i])
-    amplitude_phi_max(path, label, rgba_colors[i])
+    #amplitude_phi_max(path, label, rgba_colors[i])
     i+=1
 
 legend(fontsize=14) 
-#ampltude_phi_legend(dt20_ntot6_s04_07, 'dt20_ntot6_s04_07',i_s_ITG)
+ampltude_phi_legend(path_nf10_PFPO, 'test',119)
+xlim(1,6)
+ylim(0.00001,0.00004)
 '''grid()
 legend(fontsize=14)
 tight_layout()'''
@@ -136,14 +139,14 @@ tight_layout()'''
 
     #savefig('/media/test-Samsung-SSD/roma/Work/Pictures/linear_ITG/ITER/53299_4/potential/phi_space_'+path_n_names[j]+'_ITER.pdf')
 '''
-phi_space_plot(path_n[0], -1)
+"""phi_space_plot(path_n[0], -1)
 phi_space_plot(path_n[1], -1)
 phi_space_plot(path_n[2], -1)
 phi_space_plot(path_n[3], -1)
 phi_space_plot(path_n[4], -1)
 phi_space_plot(path_n[5], -1)
 phi_space_plot(path_n[6], -1)
-phi_space_plot(path_n[7], -1)
+phi_space_plot(path_n[7], -1)"""
 #savefig('iter_pot_snapshot.pdf')
 """phi_space_plot(path, -1)
 phi_space_plot(pathes_ES[0], -1)

@@ -18,7 +18,8 @@ from amplitude_phi import *
 
 
 #path_itg='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/NL_simulations/test_itg/matrix_out.h5'
-path_itg='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/NL_simulations/test_sim/matrix_out.h5'
+path_itg='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/NL_simulations/NL_ITG_Alexey_high_res_noEP/matrix_out.h5'
+path_itg_TH10='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/NL_simulations/NL_ITG_Alexey_high_res_TH10/matrix_out.h5'
 path_egam='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/test_EGAM/matrix_out.h5'
 path_ogyro_egam='/media/test-Samsung-SSD/roma/Work/simulations/xin/ogyropsi.h5'
 #path_sim_itg='/media/test-Samsung-SSD/roma/Work/simulations/adhoc/test_itg_nl/orb5_res.h5'
@@ -117,19 +118,27 @@ def w3d(path):
     tam=array(struct["/deuterium/w3d/coord1"])
     ke=array(struct["/deuterium/w3d/coord2"])
     mu=array(struct["/deuterium/w3d/coord3"])
-    
-    dfd13d=array(struct["/deuterium/f3d/dfd13d"])
-    dfd23d=array(struct["/deuterium/f3d/dfd23d"])
-    dfd33d=array(struct["/deuterium/f3d/dfd33d"])
-    
     struct.close()
-    """print(shape(dfd13d))
-    print(shape(dfd23d))
-    print(shape(dfd33d))"""
+
+    return f3d, w3d, time, tam, ke, mu
+
+def w3d_f(path):
+    if path[0:6]=='/media':
+        pathITG=path
+    else:
+        pathITG='/media/test-Samsung-SSD/roma/Work/simulations/'+path
+    struct=File(pathITG,'r')
+    w3d=array(struct["/fast/w3d/w3d"])
+    f3d=array(struct["/fast/f3d/f3d"])
+    time=array(struct["/fast/w3d/time"])
+    tam=array(struct["/fast/w3d/coord1"])
+    ke=array(struct["/fast/w3d/coord2"])
+    mu=array(struct["/fast/w3d/coord3"])
+    struct.close()
     
     return f3d, w3d, time, tam, ke, mu
 
-f3d, w3d, time, tam, ke, mu=w3d(path_itg)
+f3d, w3d, time, tam, ke, mu=w3d(path_itg_TH10)
 
 if __name__ == "__main__":
     e_charge = 1.602176634e-19
@@ -139,29 +148,28 @@ if __name__ == "__main__":
     B_adhoc=1
     Te=(2*a_adhoc*B_adhoc/lx)**2*e_charge/m #3086eV 
     
-    it=-1
+    it=500
     mu_pos=30
-    e_pos=-20
-    print(mu[-1])
-
-
+    e_pos=50
+    #print(mu[-1])
+    #print(np.shape(tam), np.shape(ke), np.shape(mu), np.shape(w3d))
+    
     #FILE_PATH = 'ITER_magnetic_geometry_data.npz'  
     #FILE_PATH = 'ogyropsi.h5'  
     FILE_PATH = 'adhoc'
     REGIME = 'const_E'        
     ENERGY_PARAM = ke[e_pos]*Te
-    #ENERGY_PARAM=ke[e_pos]*Te*2
-    
     MU_PARAM=mu[mu_pos]*Te
     #MU_PARAM = 8675#1 * 10**7 #8675#
-    print(np.shape(tam), np.shape(ke), np.shape(mu), np.shape(w3d))
+
+    
     computed_data = calculate_magnetic_diagnostic(
         data_path=FILE_PATH,
         regime=REGIME, 
         muB0=MU_PARAM, 
         E0=ENERGY_PARAM, 
         species="H",
-        P_phi_min=-2, 
+        P_phi_min=-1.5, 
         P_phi_max=1,
        
         q_coeff_arr=[1.1, 0.0, 0.8],
@@ -170,13 +178,16 @@ if __name__ == "__main__":
         R0_adhoc=10.0 
     )
     #for ke / MU_PARAM * Te
+    hz=w3d[it,:,e_pos,:]
+    
     my_heatmap = {
         "x": -tam,
         "y": (mu/ENERGY_PARAM*Te),
-        "z": f3d[it,:,e_pos,:],
+        "z": w3d[it,:,e_pos,:],
         "cmap": "seismic",
         "colorbar": True,
-        "cbar_label": "w3d"
+        "cbar_label": "w3d",
+    
     }
 
     plot_magnetic_diagnostic(
